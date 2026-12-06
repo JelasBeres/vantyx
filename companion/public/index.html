@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantyx Companion</title>
+<link rel="icon" href="mark.png">
+<link rel="stylesheet" href="vault.css">
+<style>
+  .app { grid-template-columns: 220px 1fr; }
+  .hdr { display: flex; gap: 18px; flex-wrap: wrap; font: 12px var(--mono); color: var(--mut); margin-bottom: 22px; }
+  .hdr b { color: var(--ink); font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 500; color: var(--mut); font-size: 12px; }
+  .pill { font: 11px var(--mono); padding: 2px 8px; border-radius: 99px; background: var(--blue-l); color: var(--blue-d); }
+  .pill.bad { background: #fde8e6; color: var(--err); }
+  .log { font: 12px/1.6 var(--mono); max-height: 260px; overflow: auto; background: var(--bg); border-radius: 8px; padding: 10px; }
+  select { display: block; width: 100%; margin-top: 5px; font: 14px var(--sans); border: 1px solid var(--line); border-radius: 8px; padding: 9px; background: #fff; }
+  main section { max-width: 760px; }
+</style>
+</head>
+<body>
+<div class="offline-pill" style="background:#fff">Online companion · holds no vault keys</div>
+<div class="app">
+  <nav class="side">
+    <div class="brand"><img src="mark.png" alt=""><span>Companion</span></div>
+    <button class="nav on" data-page="vault">Vault</button>
+    <button class="nav" data-page="scan">Scan from vault</button>
+    <button class="nav" data-page="agents">Agents</button>
+    <button class="nav" data-page="guardian">Guardian</button>
+  </nav>
+  <main>
+    <div class="hdr" id="hdr">connecting…</div>
+
+    <section data-p="vault">
+      <h2>Vault</h2>
+      <label>Vault contract<input id="vAddr" placeholder="0x…" spellcheck="false"></label>
+      <div class="row"><button class="btn primary" id="vLoad">Load</button><button class="btn" id="vSync">Show status QR for the vault</button></div>
+      <p class="error" id="vErr"></p>
+      <div class="grid" id="vCards" hidden></div>
+    </section>
+
+    <section data-p="scan" hidden>
+      <h2>Scan from the vault</h2>
+      <p class="muted">Point the camera at the vault app's QR. It collects every frame, then shows what the vault signed before anything is sent.</p>
+      <div class="scan"><video id="cam" playsinline muted></video><canvas id="camCv" hidden></canvas>
+        <div class="scanbar"><span id="scanProg">Camera off</span><button class="btn" id="camBtn">Start camera</button></div></div>
+      <details><summary>Paste frames instead</summary><textarea id="frIn" rows="4" spellcheck="false" placeholder="VX1/1/…"></textarea><div class="row end"><button class="btn" id="frBtn">Read</button></div></details>
+      <p class="error" id="scanErr"></p>
+
+      <div class="panel" id="genesisBox" hidden>
+        <h3>Deploy this vault</h3>
+        <p class="muted">Identity fingerprint <b class="mono" id="gFp"></b>. It must match the one in the vault app. Signed by the vault with ML-DSA-65 and SLH-DSA-128s; this companion checks both before deploying.</p>
+        <p class="muted small" id="gFixed"></p>
+        <p class="muted small">To have this companion's guardian watch the vault, type <b class="mono" id="gGuard"></b> into the vault app as the guardian, with a cold address of yours, before showing the deploy QR.</p>
+        <div class="row end"><button class="btn primary" id="gDeploy">Deploy on Robinhood Chain</button></div>
+        <details><summary>I already have a vault</summary>
+          <p class="muted small">If the vault is already on chain (deployed by another companion), this companion only needs its keys. Enter its address and register.</p>
+          <label>Vault contract<input id="gExisting" placeholder="0x…" spellcheck="false"></label>
+          <div class="row end"><button class="btn" id="gRegister">Register this vault's keys</button></div>
+        </details>
+        <p class="ok" id="gOk"></p>
+      </div>
+
+      <div class="panel" id="actionBox" hidden>
+        <h3>The vault signed</h3>
+        <p class="big" id="aDesc"></p>
+        <p class="muted small" id="aMeta"></p>
+        <div class="row end"><button class="btn primary" id="aSubmit">Send to the chain</button></div>
+        <p class="ok" id="aOk"></p>
+      </div>
+    </section>
+
+    <section data-p="agents" hidden>
+      <h2>Agents</h2>
+      <p class="muted">Each agent gets its own key here. Copy its address into the vault app (Agents) to give it an allowance, and send it a little ETH for gas.</p>
+      <div class="panel">
+        <div class="two">
+          <label>Name<input id="nName" placeholder="Rent"></label>
+          <label>Kind<select id="nKind"><option value="scheduled">Scheduled payment</option><option value="x402">x402 API payer</option></select></label>
+        </div>
+        <div class="two" data-k="scheduled">
+          <label>Pay to<input id="nTo" placeholder="0x…" spellcheck="false"></label>
+          <label>Amount (USDG)<input id="nAmt" placeholder="25"></label>
+        </div>
+        <label data-k="scheduled">Every (hours)<input id="nEvery" value="24"></label>
+        <label data-k="x402" hidden>Most it may pay per invoice (USDG)<input id="nMax" placeholder="1"></label>
+        <div class="row end"><button class="btn primary" id="nCreate">Create agent</button></div>
+        <p class="error" id="nErr"></p>
+      </div>
+      <table id="agTable"><thead><tr><th>Agent</th><th>Address</th><th>Left today / total</th><th></th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section data-p="guardian" hidden>
+      <h2>Guardian</h2>
+      <p class="muted">When a rule trips, the guardian calls evacuate(): everything goes to the address the vault fixed, and every agent is cancelled.</p>
+      <div class="panel">
+        <div class="two">
+          <label>Evacuate if one outflow is above (USDG)<input id="rSingle" placeholder="1000"></label>
+          <label>…or 24 h outflow is above (USDG)<input id="rDaily" placeholder="2500"></label>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="rOwner" style="width:auto;margin:0"> Evacuate if an owner action appears that this companion did not relay</label>
+        <div class="row end"><button class="btn primary" id="rSave">Watch this vault</button></div>
+      </div>
+      <h3>Events</h3>
+      <div class="log" id="gLog">Nothing yet.</div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><div class="dlg"><h3>Status for the vault</h3><p class="muted small">Scan this on the offline computer (Vault app → Sync).</p>
+  <div class="qr"><canvas id="qr" width="420" height="420"></canvas><div class="qrbar"><span id="qrInfo"></span><button class="btn" id="copyFrames">Copy frames</button></div></div>
+  <div class="row end"><button class="btn" id="dClose">Close</button></div></div></dialog>
+
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script type="module" src="companion.js"></script>
+</body>
+</html>

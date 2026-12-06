@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantyx holders</title>
+<meta name="description" content="Vantyx token holders get read access to the private vantyxvault/holders repository on GitHub. Sign once with your wallet; access follows your balance.">
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#4c7fd0;--blue-d:#2f5fae;--blue-l:#eef3fc;--ink:#132a55;--mut:#5a6b8c;--line:#d9e3f4;--ok:#157347;--bad:#b42318;--mono:"DM Mono",ui-monospace,Menlo,monospace;--sans:Inter,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 var(--sans)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line)}
+header a{color:var(--ink);text-decoration:none;font-weight:500;display:flex;gap:8px;align-items:center}header img{width:24px;height:24px}
+header nav{display:flex;gap:18px;flex-wrap:wrap}header nav a{font-weight:400;color:var(--mut);display:inline}
+main{max-width:720px;margin:0 auto;padding:44px 20px 96px}
+h1{font:500 clamp(28px,5vw,40px)/1.1 var(--mono);letter-spacing:-.02em;margin:0 0 12px}
+.lede{color:var(--mut);margin:0 0 26px}
+.box{border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 0 16px}
+label{display:block;font-size:12px;color:var(--mut);margin-top:12px}
+input,select{display:block;width:100%;margin-top:4px;font:14px var(--sans);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:#fff}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.total b{font:500 30px var(--mono);letter-spacing:-.03em}
+button{font:500 14px var(--sans);border:1px solid var(--blue);background:var(--blue);color:#fff;padding:11px 18px;border-radius:8px;cursor:pointer}
+button.sec{background:#fff;color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.msg{font-size:14px;margin-top:12px;min-height:1.4em}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:13px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-family:var(--mono);word-break:break-all}.kv a{color:var(--blue-d)}
+.soon{font-size:13px;color:var(--mut);background:var(--blue-l);border-radius:8px;padding:10px 12px;margin-top:14px}
+@media(max-width:600px){.three{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/assets/theme.css?v=1"><script src="/assets/theme.js?v=2"></script>
+</head>
+<body>
+<header><a href="../"><img src="../assets/mark-96.png" alt="">Vantyx</a><nav><a href="../#pricing">Pricing</a><a href="../try/">Try it</a><a href="../holders/">Source</a><a href="https://x.com/vantyxvault" rel="noopener">X</a></nav></header>
+<main>
+  <h1>Holders on GitHub</h1>
+  <p class="lede">Hold the Vantyx token and get read access to the private <b id="repo" style="font-family:var(--mono);font-weight:500">vantyxvault/vantyx and vantyxvault/holders</b> repositories: the full source code, so you can check every line for a backdoor yourself, plus early builds, the roadmap and what we're working on before it ships.</p>
+
+  <section class="box">
+    <p class="msg" id="state" role="status">Checking…</p>
+    <label>Your GitHub username<input id="gh" placeholder="octocat" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+    <div class="row"><button id="go" disabled>Connect wallet and sign</button></div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <section class="box">
+    <h2 style="font:500 18px var(--mono);margin:0 0 8px">How it works</h2>
+    <ol style="margin:0;padding-left:20px;color:var(--mut);font-size:14px">
+      <li>Your wallet signs one message that names your GitHub username. It's a signature only: no transaction, no fee, nothing leaves your wallet.</li>
+      <li>We check the token balance of that wallet on chain. At or above the minimum, GitHub sends your account an invitation to the repository.</li>
+      <li>Accept it at github.com (or from the email GitHub sends). Access is read-only.</li>
+      <li>Every 30 minutes we check again. If the balance drops below the minimum, access is removed. When the wallet holds the minimum again, access comes back on the next check.</li>
+      <li>One wallet unlocks one GitHub account. Signing for a new username moves the access there.</li>
+    </ol>
+    <p style="margin:12px 0 0;color:var(--mut);font-size:14px">No invitation, or lost access you should have? Chat with support from the button at the bottom right and include your GitHub username.</p>
+  </section>
+</main>
+<script src="holders.js?v=1"></script>
+<script src="/assets/support.js?v=4" defer></script>
+</body>
+</html>

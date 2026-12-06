@@ -1,0 +1,24 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: core (Rust)
+        working-directory: core
+        run: cargo test --release && cargo build --release
+      - name: contracts (Foundry, checked against the Rust signer)
+        working-directory: contracts
+        run: forge test -vv
+      - name: companion end-to-end (anvil)
+        working-directory: companion
+        run: npm ci && node scripts/abi.mjs && npm run e2e

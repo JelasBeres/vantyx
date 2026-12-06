@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vantyx · Offline post-quantum vault with AI agents</title>
+<link rel="canonical" href="https://vantyxvault.com/">
+<meta property="og:url" content="https://vantyxvault.com/">
+<meta property="og:title" content="Vantyx · Offline post-quantum vault with AI agents">
+<meta name="description" content="Vantyx keeps your keys in an offline vault on your own computer, with NIST post-quantum keys (ML-DSA-65, SLH-DSA, ML-KEM-768) and hash-based approvals the contract checks on chain, while AI agents work online on small allowances you sign once.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+<script src="assets/theme.js?v=2"></script>
+<style>
+/* Every size below is in units of the 740 px wide design (--u = page width / 740), so the page keeps the design's proportions 1:1. */
+:root{
+  --u:calc(100vw / 740);
+  --blue:#4c7fd0;--white:#ffffff;--navy:#16305f;--navy2:#1e3a70;--ink:#0b0b0f;--gray:#5b5d66;--line:rgba(255,255,255,.16);--rail:#ececee;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;--sans:"Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#fff}
+body{background:#fff;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.page{position:relative;background:#fff}
+.u{position:absolute}
+/* rails */
+.rails::before,.rails::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--rail);z-index:1;pointer-events:none}
+.rails::before{left:calc(var(--u)*12)}.rails::after{left:calc(var(--u)*723)}
+
+/* ---------------- hero ---------------- */
+.hero{position:relative;z-index:2;height:min(calc(var(--u)*640),max(620px,100svh));background:var(--blue);color:#fff;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;top:0;height:calc(var(--u)*62);width:1px;background:var(--line);z-index:3}
+.hero::before{left:calc(var(--u)*12)}.hero::after{left:calc(var(--u)*723)}
+.hero canvas{position:absolute;left:0;right:0;top:calc(var(--u)*62);bottom:0;width:100%;height:calc(100% - var(--u)*62);display:block}
+.hl{position:absolute;left:calc(var(--u)*12);right:calc(100% - var(--u)*724);height:1px;background:var(--line);z-index:3}
+.nav{position:absolute;inset:0 0 auto 0;height:calc(var(--u)*33);z-index:4}
+.logo{position:absolute;left:calc(var(--u)*29);top:calc(var(--u)*10);display:flex;align-items:center;gap:calc(var(--u)*5);font:500 calc(var(--u)*10.4) var(--sans);letter-spacing:-.01em}
+.logo img{width:calc(var(--u)*17);height:calc(var(--u)*17);object-fit:contain}
+.logo i::before{content:"";width:calc(var(--u)*6.6);height:calc(var(--u)*6.6);border-radius:50%;border:calc(var(--u)*1.3) solid #111;box-sizing:border-box;background:radial-gradient(circle,#111 0 32%,transparent 34%)}
+.links a{position:absolute;top:calc(var(--u)*12.6);font:400 calc(var(--u)*6.2) var(--sans);color:rgba(255,255,255,.86);display:flex;align-items:center;gap:calc(var(--u)*2.6);transition:color .3s var(--ease)}
+.links a:hover{color:#fff}
+.links svg{width:calc(var(--u)*4.2);height:calc(var(--u)*4.2)}
+.nbtn{position:absolute;top:calc(var(--u)*10);height:calc(var(--u)*14);display:grid;place-items:center;font:400 calc(var(--u)*5.5) var(--mono);letter-spacing:.02em;transition:background .3s var(--ease),color .3s var(--ease)}
+.nbtn.l{left:calc(var(--u)*587);width:calc(var(--u)*55);background:#f4f2ea;color:#111}
+.nbtn.d{left:calc(var(--u)*646);width:calc(var(--u)*60);background:#111;color:#fff}
+.nbtn.l:hover{background:#fff}.nbtn.d:hover{background:#000}
+.bar{position:absolute;left:0;right:0;top:calc(var(--u)*33);height:calc(var(--u)*29);z-index:4;font:400 calc(var(--u)*6.2) var(--sans);color:rgba(255,255,255,.86)}
+.bar>*{position:absolute;top:50%;transform:translateY(-50%)}
+.new{left:calc(var(--u)*29);height:calc(var(--u)*10);width:calc(var(--u)*22);border-radius:calc(var(--u)*5);background:#fff;color:#111;display:grid;place-items:center;font:600 calc(var(--u)*4.6) var(--sans)}
+.bi{left:calc(var(--u)*56.5);width:calc(var(--u)*7);height:calc(var(--u)*7)}
+.bt1{left:calc(var(--u)*70);max-width:calc(var(--u)*126);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vdiv{left:calc(var(--u)*200);top:0!important;transform:none!important;width:1px;height:100%;background:var(--line)}
+.avs{left:calc(var(--u)*209);display:flex}
+.avs img{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;margin-left:calc(var(--u)*-5.5);box-shadow:0 0 0 calc(var(--u)*.8) var(--blue);object-fit:cover}
+.avs img:first-child{margin-left:0}
+.bt2{left:calc(var(--u)*264)}
+.marq{left:calc(var(--u)*358);width:calc(var(--u)*362);height:100%;top:0!important;transform:none!important;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent)}
+.mtrack{display:flex;height:100%;align-items:center;width:max-content;animation:mq 30s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mi{display:flex;align-items:center;gap:calc(var(--u)*3);margin-right:calc(var(--u)*30);font:600 calc(var(--u)*7.6) var(--sans);color:#fff;white-space:nowrap;letter-spacing:-.01em}
+.mi svg{width:calc(var(--u)*7);height:calc(var(--u)*7)}
+.mi.mono{font:400 calc(var(--u)*7) var(--mono);letter-spacing:.08em;color:rgba(255,255,255,.7)}
+.mi.soft{color:rgba(255,255,255,.72);font-weight:500}
+h1.h{position:absolute;left:calc(var(--u)*29.6);top:calc(var(--u)*109);z-index:4;font:300 calc(var(--u)*37.14) var(--mono);line-height:calc(var(--u)*37.4);color:#fff;-webkit-font-smoothing:antialiased}
+h1.h span{display:block}
+.cta{position:absolute;top:calc(var(--u)*246);height:calc(var(--u)*19);display:grid;place-items:center;font:400 calc(var(--u)*5.5) var(--mono);letter-spacing:.02em;z-index:4;transition:background .3s var(--ease),color .3s var(--ease),transform .3s var(--ease)}
+.cta.l{left:calc(var(--u)*29);width:calc(var(--u)*108);background:#ecebe6;color:#111}
+.cta.d{left:calc(var(--u)*143);width:calc(var(--u)*91);background:#0b0b0f;color:#fff}
+.cta.l:hover{background:#fff}.cta.d:hover{background:#000}
+/* intro: each line rises out of a blur, the buttons follow */
+.intro .h span,.intro .cta{opacity:0;filter:blur(calc(var(--u)*3));transform:translateY(calc(var(--u)*5))}
+.h span,.cta{transition:opacity .5s var(--ease),filter .5s var(--ease),transform .55s var(--ease)}
+.h span:nth-child(2){transition-delay:.1s}.h span:nth-child(3){transition-delay:.2s}.cta.l{transition-delay:.3s}.cta.d{transition-delay:.36s}
+
+/* ---------------- section 2 ---------------- */
+.s2{position:relative;height:calc(var(--u)*470)}
+.s2 h2{position:absolute;left:calc(var(--u)*29);top:calc(var(--u)*51);font:300 calc(var(--u)*29.3) var(--mono);line-height:calc(var(--u)*29);color:#111}
+.s2 h2 span{display:block}
+.s2>p{position:absolute;left:calc(var(--u)*430);top:calc(var(--u)*93);width:calc(var(--u)*278);font:400 calc(var(--u)*7.45) var(--sans);line-height:calc(var(--u)*14.7);color:#4a4c55}
+.card{position:absolute;top:calc(var(--u)*177);width:calc(var(--u)*218);height:calc(var(--u)*270);background:var(--navy);overflow:hidden}
+.card canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.c1{left:calc(var(--u)*29)}.c2{left:calc(var(--u)*259);width:calc(var(--u)*217)}.c3{left:calc(var(--u)*488);width:calc(var(--u)*217)}
+.card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,rgba(19,42,85,0),rgba(19,42,85,.72) 45%,rgba(19,42,85,.82));z-index:1;pointer-events:none}
+.ct{position:absolute;left:calc(var(--u)*15);top:calc(var(--u)*209);font:400 calc(var(--u)*8.9) var(--sans);color:#fff;letter-spacing:-.01em;z-index:2}
+.cd{position:absolute;left:calc(var(--u)*15);top:calc(var(--u)*228);width:calc(var(--u)*168);font:400 calc(var(--u)*7.1) var(--sans);line-height:calc(var(--u)*13.6);color:rgba(255,255,255,.82);z-index:2}
+.ui{position:absolute;z-index:2}
+/* card 1 */
+.c1 .panel{left:calc(var(--u)*9);top:calc(var(--u)*10);width:calc(var(--u)*200);height:calc(var(--u)*182);background:var(--navy2)}
+.sa-logo{position:absolute;left:calc(var(--u)*18);top:calc(var(--u)*20);width:calc(var(--u)*19);height:calc(var(--u)*19);background:#fff;display:grid;place-items:center}
+.sa-logo svg{width:calc(var(--u)*8);height:calc(var(--u)*8)}
+.sa-name{position:absolute;left:calc(var(--u)*40);top:calc(var(--u)*25);font:400 calc(var(--u)*6.8) var(--sans);color:rgba(255,255,255,.9)}
+.sa-q{position:absolute;left:calc(var(--u)*18);top:calc(var(--u)*49);font:400 calc(var(--u)*6.8) var(--sans);color:#fff;word-spacing:.08em}
+.sa-box{white-space:pre-wrap;position:absolute;left:calc(var(--u)*18);top:calc(var(--u)*65);width:calc(var(--u)*164);height:calc(var(--u)*67);background:#eef0f6;border-radius:calc(var(--u)*3);padding:calc(var(--u)*9) calc(var(--u)*10);font:400 calc(var(--u)*7.2) var(--sans);line-height:calc(var(--u)*12.4);color:#24262e}
+.caret{display:inline-block;width:1px;height:1.05em;background:#24262e;vertical-align:-.15em;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sa-btn{position:absolute;left:calc(var(--u)*18);top:calc(var(--u)*139);width:auto;padding-right:calc(var(--u)*9);white-space:nowrap;height:calc(var(--u)*23);background:#fff;display:flex;align-items:center;gap:calc(var(--u)*5);padding-left:calc(var(--u)*8);font:400 calc(var(--u)*7.6) var(--sans);color:#1c1d22;transition:background .25s var(--ease)}
+.sa-btn.hot{background:#dde8fa}
+.sa-btn svg{width:calc(var(--u)*6);height:calc(var(--u)*6)}
+.pcur{position:absolute;z-index:5;pointer-events:none;will-change:transform}
+.pcur svg{display:block}
+.who{position:absolute;left:calc(var(--u)*5);top:calc(var(--u)*7);height:calc(var(--u)*16);padding:0 calc(var(--u)*7);border-radius:calc(var(--u)*8);background:#e3ecfb;color:#1e3a70;display:grid;place-items:center;font:500 calc(var(--u)*5.6) var(--sans);white-space:nowrap;box-shadow:0 0 0 1px rgba(13,31,229,.12)}
+/* card 2: share dialog */
+.c2 .dlg{left:calc(var(--u)*32);top:calc(var(--u)*26);width:calc(var(--u)*153);height:calc(var(--u)*149);background:#fff;color:#1b1c21;font-family:var(--sans)}
+.dlg .r{position:absolute;left:calc(var(--u)*12);right:calc(var(--u)*12);display:flex;align-items:center;justify-content:space-between}
+.dlg .ph{font-size:calc(var(--u)*6.1);color:#3d3f47}
+.sel{height:calc(var(--u)*11);padding:0 calc(var(--u)*4.5);border:1px solid #ececef;border-radius:calc(var(--u)*1.5);display:flex;align-items:center;gap:calc(var(--u)*3);font-size:calc(var(--u)*5.2);color:#24252b;background:#fff}
+.sel svg{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6)}
+.dlg hr{position:absolute;left:calc(var(--u)*7);right:calc(var(--u)*7);border:0;border-top:1px solid #f0f0f2}
+.dlg b{font-weight:500;font-size:calc(var(--u)*5);color:#16171b}
+.acc{display:flex;align-items:center;gap:calc(var(--u)*5)}
+.acc i{width:calc(var(--u)*11);height:calc(var(--u)*11);background:#f0f0f2;border-radius:calc(var(--u)*1.5);display:grid;place-items:center;flex:none}
+.acc i svg{width:calc(var(--u)*5);height:calc(var(--u)*5)}
+.acc span{display:block;font-size:calc(var(--u)*5);color:#1f2026;line-height:1.4}
+.acc small{display:block;font-size:calc(var(--u)*4.6);color:#6f717a;line-height:1.4}
+.acc img{width:calc(var(--u)*14);height:calc(var(--u)*14);object-fit:cover;flex:none;background:#ddd}
+.sel.hot{border-color:#bcd0f1;background:#f2f6fd}
+.row.hot{background:#f6f7fb}
+.row{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);border-radius:calc(var(--u)*2);transition:background .25s var(--ease)}
+/* card 3: chart */
+.c3 .ch{left:calc(var(--u)*33);top:calc(var(--u)*46);width:calc(var(--u)*151);height:calc(var(--u)*110);background:#fff;color:#111;font-family:var(--sans)}
+.ch .t{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*8);font:500 calc(var(--u)*5.3) var(--sans)}
+.ch .k{position:absolute;right:calc(var(--u)*7);top:calc(var(--u)*7);font-size:calc(var(--u)*5);color:#c2c4cc}
+.ch .v{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*20);font:500 calc(var(--u)*10.5) var(--sans);letter-spacing:-.03em}
+.ch .vs{position:absolute;left:calc(var(--u)*29);top:calc(var(--u)*25);font-size:calc(var(--u)*4.2);color:#c5c7cf}
+.lg{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*39);display:flex;gap:calc(var(--u)*13);font-size:calc(var(--u)*3.6);color:#6e7079}
+.lg span{display:flex;align-items:center;gap:calc(var(--u)*3)}
+.lg i{width:calc(var(--u)*3.5);height:calc(var(--u)*3.5)}
+.bars{position:absolute;left:calc(var(--u)*9);right:calc(var(--u)*9);top:calc(var(--u)*49);height:calc(var(--u)*36);display:grid;grid-template-columns:repeat(7,1fr);align-items:end}
+.grp{display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*1.8);height:100%}
+.grp i{width:calc(var(--u)*1.4);height:var(--h);transition:height .9s var(--ease)}
+.grp i:nth-child(1){background:#c9cbd1}.grp i:nth-child(2){background:#6b6d73}.grp i:nth-child(3){background:#0e0e12}
+.mo{position:absolute;left:calc(var(--u)*9);right:calc(var(--u)*9);top:calc(var(--u)*91);display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:calc(var(--u)*4.2);color:#b3b5bd}
+
+/* ---------------- features (layout from the Halden page) ---------------- */
+.feat{position:relative;display:grid;grid-template-columns:1fr calc(var(--u)*300);gap:calc(var(--u)*34);padding:calc(var(--u)*70) calc(var(--u)*29) calc(var(--u)*62) calc(var(--u)*30);border-top:1px solid var(--rail)}
+.fcol{display:flex;flex-direction:column;min-width:0}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);max-width:calc(var(--u)*290);height:calc(var(--u)*26);padding:calc(var(--u)*3);background:var(--blue)}
+.slab{position:absolute;top:calc(var(--u)*3);bottom:calc(var(--u)*3);left:0;background:#fff;transition:transform .55s var(--ease),width .55s var(--ease)}
+.tab{position:relative;z-index:1;color:#fff;font:400 calc(var(--u)*6) var(--mono);letter-spacing:.01em;transition:color .55s var(--ease)}
+.tab.on{color:var(--ink)}
+.prog{position:absolute;left:calc(var(--u)*6);right:calc(var(--u)*6);bottom:calc(var(--u)*2.4);height:1.5px;overflow:hidden;opacity:0}
+.tab.on .prog{opacity:1}
+.prog i{display:block;height:100%;background:var(--blue);transform-origin:left;transform:scaleX(0)}
+.fh{margin-top:calc(var(--u)*24);font:300 calc(var(--u)*27) var(--mono);line-height:calc(var(--u)*27.5);letter-spacing:-.04em;max-width:11em;color:#111}
+.fp{margin-top:calc(var(--u)*12);font:400 calc(var(--u)*8.2) var(--sans);line-height:1.55;color:var(--gray);max-width:26em}
+.swap{transition:filter .38s var(--ease),transform .38s var(--ease),opacity .38s var(--ease)}
+.swap.out{filter:blur(6px);transform:translateY(calc(var(--u)*7));opacity:0}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*16) calc(var(--u)*14);margin-top:auto;padding-top:calc(var(--u)*30)}
+.item svg{width:calc(var(--u)*11);height:calc(var(--u)*11);color:var(--blue)}
+.item b{display:block;margin-top:calc(var(--u)*6);font:500 calc(var(--u)*8) var(--sans);letter-spacing:-.01em}
+.item span{display:block;margin-top:calc(var(--u)*1.5);font:400 calc(var(--u)*6.8) var(--sans);color:var(--gray)}
+.fimg{position:relative;min-height:calc(var(--u)*270);background:var(--navy);overflow:hidden;perspective:900px}
+.fimg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass{position:absolute;top:calc(var(--u)*12);right:calc(var(--u)*12);width:56%;padding:calc(var(--u)*4);border-radius:calc(var(--u)*5);background:rgba(255,255,255,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 calc(var(--u)*10) calc(var(--u)*22) calc(var(--u)*-6) rgba(19,42,85,.55);transition:transform .9s var(--ease);z-index:2}
+.gch{background:#fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*8) calc(var(--u)*7) calc(var(--u)*5);position:relative}
+.gch .gt{font:500 calc(var(--u)*5.2) var(--sans);color:#111;display:flex;justify-content:space-between}
+.gch .gt em{font-style:normal;color:#c2c4cc}
+.gbars{position:relative;height:calc(var(--u)*62);display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--u)*4);align-items:end;margin-top:calc(var(--u)*8)}
+.gb{height:var(--h,10%);background:#eceef3;border-radius:calc(var(--u)*2);transition:height .9s var(--ease),background .5s var(--ease);position:relative}
+.gb.hi{background:var(--blue)}
+.gb.hi::before{content:"";position:absolute;left:50%;top:calc(var(--u)*4);width:calc(var(--u)*3);height:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5);border-radius:50%;background:#fff}
+.guide{position:absolute;left:0;right:0;bottom:var(--g,50%);border-top:1.5px dashed rgba(76,127,208,.6);transition:bottom .9s var(--ease);z-index:2;pointer-events:none}
+.tag{position:absolute;left:0;top:0;transform:translateY(-55%);background:var(--blue);color:#fff;font:400 calc(var(--u)*4.4) var(--mono);padding:calc(var(--u)*1.4) calc(var(--u)*4);border-radius:999px;white-space:nowrap}
+.gdays{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--u)*4);margin-top:calc(var(--u)*4);text-align:center;font:400 calc(var(--u)*4.4) var(--sans);color:#a3a5ad}
+.gdays .hi{color:#111;font-weight:500}
+.rv{opacity:0;transform:translateY(calc(var(--u)*13));transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------------- torn band (layout from the Halden page) ---------------- */
+.band{position:relative;margin:0 calc(var(--u)*12);height:calc(var(--u)*210);background:var(--navy);overflow:hidden}
+.band canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:pan-y}
+.band .copy{position:absolute;inset:0;padding:calc(var(--u)*18);display:flex;flex-direction:column;justify-content:space-between;color:#fff;pointer-events:none;z-index:2}
+.band h2{font:300 calc(var(--u)*30) var(--mono);line-height:calc(var(--u)*29.5);letter-spacing:-.04em}
+.ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.ln>span{display:block;transform:translateY(105%);transition:transform 1s var(--ease)}
+.ln.in>span{transform:none}.ln+.ln>span{transition-delay:.09s}
+.bb{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.bb p{max-width:22em;font:400 calc(var(--u)*7.6) var(--sans);line-height:1.5;color:rgba(255,255,255,.9)}
+.bb a{pointer-events:auto;height:calc(var(--u)*19);padding:0 calc(var(--u)*13);display:grid;place-items:center;background:#f4f2ea;color:#111;font:400 calc(var(--u)*5.5) var(--mono);transition:background .3s var(--ease),color .3s var(--ease)}
+.bb a:hover{background:#111;color:#fff}
+.hint{position:absolute;left:50%;bottom:calc(var(--u)*8);transform:translateX(-50%);font:400 calc(var(--u)*4.6) var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8);z-index:2;pointer-events:none;transition:opacity .8s var(--ease)}
+.hint.gone{opacity:0}
+footer{display:flex;justify-content:space-between;padding:calc(var(--u)*12) calc(var(--u)*30) calc(var(--u)*14);font:400 calc(var(--u)*6.4) var(--sans);color:#7b7d86}
+footer a:hover{color:#111}
+
+
+/* ---------------- FIPS badges in the bar ---------------- */
+.avs.fips{gap:calc(var(--u)*2)}
+.avs.fips i{font:500 calc(var(--u)*4.4) var(--mono);font-style:normal;padding:calc(var(--u)*1.2) calc(var(--u)*2.6);border:1px solid rgba(255,255,255,.45);border-radius:calc(var(--u)*2);color:#fff}
+.anchor{position:absolute;top:0}
+/* ---------------- download ---------------- */
+.dl{position:relative;display:grid;grid-template-columns:calc(var(--u)*262) 1fr;gap:calc(var(--u)*30);padding:calc(var(--u)*60) calc(var(--u)*29) calc(var(--u)*60) calc(var(--u)*30);border-top:1px solid var(--rail)}
+.sec-h{font:300 calc(var(--u)*27) var(--mono);line-height:calc(var(--u)*27.5);letter-spacing:-.06em;color:#111}
+.sec-p{margin-top:calc(var(--u)*12);font:400 calc(var(--u)*8) var(--sans);line-height:1.55;color:var(--gray);max-width:28em}
+.qr{position:relative;margin-top:calc(var(--u)*22);width:calc(var(--u)*150);aspect-ratio:1;background:var(--blue)}
+.qr canvas{position:absolute;inset:calc(var(--u)*10);width:calc(100% - var(--u)*20);height:calc(100% - var(--u)*20);image-rendering:pixelated}
+.qr-cap{margin-top:calc(var(--u)*6);font:400 calc(var(--u)*5) var(--mono);color:var(--gray);display:flex;justify-content:space-between;width:calc(var(--u)*150)}
+.oslist{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*8)}
+.os{border:1px solid var(--rail);padding:calc(var(--u)*12) calc(var(--u)*12) calc(var(--u)*11);display:flex;flex-direction:column;gap:calc(var(--u)*4);transition:border-color .3s var(--ease),background .3s var(--ease)}
+.os:hover{border-color:var(--blue);background:#f6f9fe}
+.os svg{width:calc(var(--u)*12);height:calc(var(--u)*12);color:#111}
+.os b{font:500 calc(var(--u)*8.4) var(--sans);letter-spacing:-.01em;margin-top:calc(var(--u)*4)}
+.os span{font:400 calc(var(--u)*6.4) var(--sans);color:var(--gray)}
+.os code{font:400 calc(var(--u)*5.4) var(--mono);color:#111;background:#f2f4f8;padding:calc(var(--u)*2) calc(var(--u)*4);align-self:flex-start}
+.getbtns{display:flex;flex-wrap:wrap;gap:calc(var(--u)*3)}.getbtns a{font:500 calc(var(--u)*5.4) var(--mono);color:#fff;background:var(--blue);padding:calc(var(--u)*3) calc(var(--u)*6);text-decoration:none;transition:background .2s var(--ease)}.getbtns a+a{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.getbtns a:hover{background:#2f5fae;color:#fff}.verify a{color:var(--blue)}
+.os em{font:400 calc(var(--u)*4.8) var(--mono);font-style:normal;color:var(--blue);margin-top:auto;padding-top:calc(var(--u)*6);letter-spacing:.04em}
+.holdsec{position:relative;display:grid;grid-template-columns:1fr 1.15fr;gap:calc(var(--u)*30);align-items:center;padding:calc(var(--u)*60) calc(var(--u)*29) calc(var(--u)*64) calc(var(--u)*30);border-top:1px solid var(--rail)}
+.holdsec .sec-p{margin-top:calc(var(--u)*14)}
+.perks{list-style:none;counter-reset:pk;padding:0;margin:calc(var(--u)*18) 0 0;display:grid;gap:calc(var(--u)*10)}
+.perks li{counter-increment:pk;display:grid;grid-template-columns:calc(var(--u)*16) 1fr;gap:calc(var(--u)*6);font:400 calc(var(--u)*6.8) var(--sans);line-height:1.55;color:var(--gray)}
+.perks li::before{content:counter(pk,decimal-leading-zero);font:500 calc(var(--u)*5.6) var(--mono);color:var(--blue);padding-top:calc(var(--u)*.8)}
+.perks b{color:var(--ink,#111);font-weight:600}
+.hl-go{display:inline-block;margin-top:calc(var(--u)*18);background:var(--blue);color:#fff;font:500 calc(var(--u)*5.6) var(--mono);padding:calc(var(--u)*5) calc(var(--u)*10);text-decoration:none}
+.hl-go:hover{background:var(--blue-d,#2f5fae)}
+.hl-cap{font:400 calc(var(--u)*6.2) var(--sans);line-height:1.55;color:rgba(255,255,255,.8);margin:calc(var(--u)*10) calc(var(--u)*14) calc(var(--u)*14)}
+[data-theme=dark] .perks b{color:#e6edfb}
+@media (max-width:760px){.holdsec{grid-template-columns:1fr;padding:calc(var(--u)*40) calc(var(--u)*22);gap:calc(var(--u)*22)}.perks li{font-size:calc(var(--u)*9);grid-template-columns:calc(var(--u)*22) 1fr}.perks li::before{font-size:calc(var(--u)*8)}.hl-go{font-size:calc(var(--u)*9);padding:calc(var(--u)*8) calc(var(--u)*14)}.hl-cap{font-size:calc(var(--u)*8.5)}}
+.howsec{position:relative;padding:calc(var(--u)*60) calc(var(--u)*29) calc(var(--u)*64) calc(var(--u)*30);border-top:1px solid var(--rail)}
+.howsec>.sec-p{max-width:calc(var(--u)*360);margin-top:calc(var(--u)*14)}
+.hcards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*12);margin-top:calc(var(--u)*30)}
+.hc{background:var(--navy);color:#fff;overflow:hidden;display:flex;flex-direction:column}
+.hv{position:relative;aspect-ratio:1240/780;background:#0e1d3c;overflow:hidden}
+.hv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hc h3{font:400 calc(var(--u)*8.9) var(--sans);letter-spacing:-.01em;margin:calc(var(--u)*14) calc(var(--u)*15) 0}
+.hc>p{font:400 calc(var(--u)*6.6) var(--sans);line-height:1.55;color:rgba(255,255,255,.78);margin:calc(var(--u)*5) calc(var(--u)*15) 0}
+.hc ol{margin:calc(var(--u)*10) calc(var(--u)*15) calc(var(--u)*16);padding-left:calc(var(--u)*11);display:grid;gap:calc(var(--u)*5);font:400 calc(var(--u)*6.6) var(--sans);line-height:1.5;color:#fff}
+.hc ol li::marker{font-family:var(--mono);color:rgba(255,255,255,.7)}
+.hc code{font:400 .92em var(--mono);background:rgba(255,255,255,.12);padding:0 .3em;white-space:nowrap}
+@media (max-width:760px){.howsec{padding:calc(var(--u)*40) calc(var(--u)*22)}.howsec>.sec-p{max-width:none}.hcards{grid-template-columns:1fr;gap:calc(var(--u)*14)}
+  .hc h3{font-size:calc(var(--u)*14);margin:calc(var(--u)*14) calc(var(--u)*14) 0}.hc>p,.hc ol{font-size:calc(var(--u)*9)}.hc>p{margin:calc(var(--u)*5) calc(var(--u)*14) 0}.hc ol{margin:calc(var(--u)*10) calc(var(--u)*14) calc(var(--u)*16);padding-left:calc(var(--u)*16)}}
+.verify{grid-column:1 / -1;margin-top:calc(var(--u)*4);font:400 calc(var(--u)*6.2) var(--sans);color:var(--gray);line-height:1.6;border-top:1px solid var(--rail);padding-top:calc(var(--u)*10)}
+.verify b{color:var(--ink,#111);font-weight:600}
+.verify code{font:400 calc(var(--u)*5.6) var(--mono);color:#111}
+/* ---------------- pricing ---------------- */
+.price{padding:calc(var(--u)*56) calc(var(--u)*29) calc(var(--u)*64) calc(var(--u)*30);border-top:1px solid var(--rail)}
+.price .head{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--u)*20)}
+.bill{display:flex;padding:calc(var(--u)*2.5);background:var(--blue)}
+.bill button{font:400 calc(var(--u)*5.6) var(--mono);color:#fff;padding:calc(var(--u)*4) calc(var(--u)*9);transition:background .35s var(--ease),color .35s var(--ease)}
+.bill button.on{background:#fff;color:#111}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);margin-top:calc(var(--u)*24);border:1px solid var(--rail)}
+.plan{padding:calc(var(--u)*14) calc(var(--u)*13) calc(var(--u)*16);border-left:1px solid var(--rail);display:flex;flex-direction:column}
+.plan:first-child{border-left:0}
+.plan.hot{background:var(--blue);color:#fff}
+.plan h3{font:500 calc(var(--u)*8.4) var(--sans)}
+.plan .amt{margin-top:calc(var(--u)*10);font:300 calc(var(--u)*24) var(--mono);letter-spacing:-.06em;line-height:1}
+.plan .amt small{font:400 calc(var(--u)*6) var(--sans);letter-spacing:0;margin-left:calc(var(--u)*2);opacity:.7}
+.plan .sub{margin-top:calc(var(--u)*5);font:400 calc(var(--u)*6.3) var(--sans);opacity:.75;min-height:2.6em;line-height:1.35}
+.plan ul{list-style:none;margin-top:calc(var(--u)*10);display:grid;gap:calc(var(--u)*5);font:400 calc(var(--u)*6.4) var(--sans);line-height:1.35}
+.plan li{padding-left:calc(var(--u)*8);position:relative}
+.plan li::before{content:"";position:absolute;left:0;top:.5em;width:calc(var(--u)*3.5);height:1px;background:currentColor;opacity:.6}
+.plan a{margin-top:auto;padding-top:calc(var(--u)*14)}
+.plan a span{display:inline-grid;place-items:center;height:calc(var(--u)*19);padding:0 calc(var(--u)*11);font:400 calc(var(--u)*5.5) var(--mono);background:#111;color:#fff;transition:background .3s var(--ease)}
+.plan.hot a span{background:#fff;color:#111}
+.plan a:hover span{background:#000}.plan.hot a:hover span{background:#f4f2ea}
+.how{display:flex;align-self:flex-start;margin-top:calc(var(--u)*7);padding:calc(var(--u)*1.5);background:rgba(255,255,255,.16)}
+.how button{font:400 calc(var(--u)*5) var(--mono);color:#fff;padding:calc(var(--u)*3) calc(var(--u)*7);transition:background .3s var(--ease),color .3s var(--ease)}
+.how button.on{background:#fff;color:#111}
+#proPlan .amt{margin-top:calc(var(--u)*7)}
+#proPlan:not(.holding) .hold,#proPlan.holding .pay{display:none}
+.note{margin-top:calc(var(--u)*12);font:400 calc(var(--u)*6) var(--sans);color:var(--gray)}
+@media (max-width:760px){
+  .dl{grid-template-columns:1fr;padding:calc(var(--u)*40) calc(var(--u)*22)}
+  .oslist{grid-template-columns:1fr}
+  .price{padding:calc(var(--u)*40) calc(var(--u)*22)}
+  .price .head{flex-direction:column;align-items:flex-start}
+  .plans{grid-template-columns:1fr}
+  .plan{border-left:0;border-top:1px solid var(--rail)}.plan:first-child{border-top:0}
+  .sec-h{font-size:calc(var(--u)*24)}
+}
+
+/* ---------------- small screens: same pieces, stacked ---------------- */
+@media (max-width:760px){
+  :root{--u:calc(100vw / 380)}
+  .links,.bar .bi,.bar .bt1,.bar .new,.vdiv,.nbtn.l{display:none}
+  .nbtn.d{left:auto;right:calc(var(--u)*20)}
+  .bar .avs{left:calc(var(--u)*20)}.bar .bt2{left:calc(var(--u)*56)}
+  .marq{display:none}
+  .hero{height:calc(var(--u)*560)}
+  .hero canvas{top:calc(var(--u)*170);height:calc(var(--u)*390);left:50%;width:calc(var(--u)*500);margin-left:calc(var(--u)*-250)}
+  .hero::after{left:calc(var(--u)*367)}.hl{right:calc(var(--u)*12)}
+  .rails::after{left:calc(var(--u)*367)}
+  h1.h{left:calc(var(--u)*22);top:calc(var(--u)*80);font-size:calc(var(--u)*31);line-height:calc(var(--u)*30.5)}
+  .cta{top:calc(var(--u)*184)}
+  .cta.l{left:calc(var(--u)*22)}.cta.d{left:calc(var(--u)*136)}
+  .s2{height:auto;padding:calc(var(--u)*36) calc(var(--u)*22) calc(var(--u)*30)}
+  .s2 h2,.s2>p{position:static;width:auto}
+  .s2>p{margin-top:calc(var(--u)*14);font-size:calc(var(--u)*8);line-height:1.6}
+  .cards{display:grid;gap:calc(var(--u)*12);margin-top:calc(var(--u)*26)}
+  .card{position:relative;left:auto!important;top:auto;width:calc(var(--u)*218)!important;justify-self:center}
+  .feat{grid-template-columns:1fr;padding:calc(var(--u)*40) calc(var(--u)*22)}
+  .feat .fimg{order:-1}
+  .items{grid-template-columns:1fr}
+  .band{height:calc(var(--u)*300)}
+  .bb{flex-direction:column;align-items:flex-start}
+  footer{padding:calc(var(--u)*14) calc(var(--u)*22)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.001ms!important;animation:none!important}
+  .intro .h span,.intro .cta,.rv,.ln>span{opacity:1!important;filter:none!important;transform:none!important}
+}
+
+/* ---------------- theme toggle + dark mode ---------------- */
+.tt{position:absolute;top:calc(var(--u)*10);left:calc(var(--u)*564);width:calc(var(--u)*14);height:calc(var(--u)*14);display:grid;place-items:center;color:#fff;border:1px solid rgba(255,255,255,.4);transition:background .3s var(--ease),border-color .3s var(--ease)}
+.cachip{position:absolute;top:calc(var(--u)*10);left:calc(var(--u)*150);height:calc(var(--u)*14);display:flex;align-items:center;gap:calc(var(--u)*4);padding:0 calc(var(--u)*2) 0 calc(var(--u)*6);border:1px solid rgba(255,255,255,.45);color:#fff;font:400 calc(var(--u)*5.4) var(--mono);z-index:4}
+.cachip .k{opacity:.7}.cachip code{font:inherit;letter-spacing:.02em}
+.cachip button{display:grid;place-items:center;width:calc(var(--u)*10);height:calc(var(--u)*10);padding:0;background:none;border:0;color:#fff;cursor:pointer}
+.cachip button svg{width:calc(var(--u)*6);height:calc(var(--u)*6);fill:none;stroke:currentColor;stroke-width:1.7}
+.cachip button.ok{color:#d4e2f6}
+.cachip a{height:calc(var(--u)*10);display:grid;place-items:center;padding:0 calc(var(--u)*5);background:#fff;color:#2f5fae;font:500 calc(var(--u)*5.2) var(--mono);text-decoration:none}
+.cachip a:hover{background:#e8effb}
+.cachip.soon{padding-right:calc(var(--u)*6)}.cachip.soon button,.cachip.soon a{display:none}.cachip.soon code{opacity:.85}
+.soc{position:absolute;top:calc(var(--u)*10);width:calc(var(--u)*14);height:calc(var(--u)*14);display:grid;place-items:center;color:#fff;border:0;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.soc:hover{opacity:.8;transform:translateY(-1px)}.soc svg{width:calc(var(--u)*12.4);height:calc(var(--u)*12.4);display:block}
+.soc.sx{left:calc(var(--u)*528)}.soc.sg{left:calc(var(--u)*546)}
+.tt:hover{background:rgba(255,255,255,.14);border-color:#fff}
+.tt svg{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4)}
+.tt .sun,[data-theme=dark] .tt .moon{display:none}[data-theme=dark] .tt .sun{display:block}
+[data-theme=dark]{--ink:#e6edfb;--gray:#9aa9c6;--rail:#1c2a47;--white:#08101f}
+[data-theme=dark] html,html[data-theme=dark],[data-theme=dark] body,[data-theme=dark] .page{background:#08101f}
+[data-theme=dark] body{color:var(--ink)}
+[data-theme=dark] .fh,[data-theme=dark] .sec-h,[data-theme=dark] h2,[data-theme=dark] .os code{color:var(--ink)}
+[data-theme=dark] .tab.on{color:#0b0b0f}
+[data-theme=dark] .os:hover{background:#0f1c36}
+[data-theme=dark] .os code{background:#0f1c36}
+[data-theme=dark] .plan a span{background:#e6edfb;color:#0b0b0f}[data-theme=dark] .plan a:hover span{background:#fff}
+[data-theme=dark] .plan.hot a span{background:#fff;color:#111}
+[data-theme=dark] footer{color:var(--gray)}
+[data-theme=dark] .verify code{color:#e6edfb}
+[data-theme=dark] .os svg{color:#9cc0f5}
+[data-theme=dark] .s2>p{color:#9aa9c6}
+@media (max-width:760px){
+  .tt{left:auto;right:calc(var(--u)*86)}
+  .soc.sx{left:auto;right:calc(var(--u)*122)}.soc.sg{left:auto;right:calc(var(--u)*104)}
+  .cachip{top:calc(var(--u)*40);left:calc(var(--u)*20);height:calc(var(--u)*22);font-size:calc(var(--u)*9);gap:calc(var(--u)*6);padding:0 calc(var(--u)*3) 0 calc(var(--u)*9)}
+  .cachip button{width:calc(var(--u)*16);height:calc(var(--u)*16)}.cachip button svg{width:calc(var(--u)*10);height:calc(var(--u)*10)}
+  .cachip a{height:calc(var(--u)*16);font-size:calc(var(--u)*8.5);padding:0 calc(var(--u)*8)}
+  .bar .avs,.bar .bt2{display:none}
+  /* the feast sits under the type on phones: a navy wash top and bottom keeps both lines readable */
+  .band::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(22,48,95,.78) 0%,rgba(22,48,95,.25) 30%,rgba(22,48,95,0) 45%,rgba(22,48,95,.35) 62%,rgba(22,48,95,.88) 100%)}
+}
+</style>
+</head>
+<body>
+<div class="page rails">
+
+<header class="hero intro" id="hero">
+  <canvas id="heroCv" aria-label="A Roman emperor, seen from behind, waving to his legions" role="img"></canvas>
+  <div class="hl" style="top:calc(var(--u)*33)"></div><div class="hl" style="top:calc(var(--u)*62)"></div>
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#" aria-label="Vantyx home"><img src="assets/mark-96.png?v=2" alt="">Vantyx</a>
+    <div class="cachip soon" id="caChip"><span class="k">CA</span><code id="caShort">Coming soon</code><button type="button" id="caCopy" aria-label="Copy the contract address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg></button><a id="caBuy" target="_blank" rel="noopener">Buy</a></div>
+    <div class="links">
+      <a href="#features" style="left:calc(var(--u)*396)">Vault<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4 5 6.5 7.5 4"/></svg></a>
+      <a href="#agents" style="left:calc(var(--u)*426)">Agents<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4 5 6.5 7.5 4"/></svg></a>
+      <a href="#pricing" style="left:calc(var(--u)*462)">Pricing</a>
+      <a href="#download" style="left:calc(var(--u)*490)">Download</a>
+    </div>
+    <a class="soc sx" href="https://x.com/vantyxvault" rel="noopener" aria-label="Vantyx on X"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M15.82 21.46 A10.2 10.2 0 0 1 4.19 5.44" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><ellipse cx="14.03" cy="23.52" rx=".72" ry="1.75" transform="rotate(288.0 14.03 23.52)"/><ellipse cx="13.51" cy="20.57" rx=".72" ry="1.75" transform="rotate(232.0 13.51 20.57)"/><ellipse cx="9.10" cy="23.34" rx=".72" ry="1.75" transform="rotate(-47.7 9.10 23.34)"/><ellipse cx="9.85" cy="20.43" rx=".72" ry="1.75" transform="rotate(-103.7 9.85 20.43)"/><ellipse cx="4.69" cy="21.14" rx=".72" ry="1.75" transform="rotate(-23.3 4.69 21.14)"/><ellipse cx="6.56" cy="18.79" rx=".72" ry="1.75" transform="rotate(-79.3 6.56 18.79)"/><ellipse cx="1.58" cy="17.31" rx=".72" ry="1.75" transform="rotate(1.0 1.58 17.31)"/><ellipse cx="4.25" cy="15.95" rx=".72" ry="1.75" transform="rotate(-55.0 4.25 15.95)"/><ellipse cx="0.31" cy="12.54" rx=".72" ry="1.75" transform="rotate(25.3 0.31 12.54)"/><ellipse cx="3.31" cy="12.40" rx=".72" ry="1.75" transform="rotate(-30.7 3.31 12.40)"/><ellipse cx="1.13" cy="7.68" rx=".72" ry="1.75" transform="rotate(49.7 1.13 7.68)"/><ellipse cx="3.91" cy="8.79" rx=".72" ry="1.75" transform="rotate(-6.3 3.91 8.79)"/><path d="M8.18 21.46 A10.2 10.2 0 0 0 19.81 5.44" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><ellipse cx="9.97" cy="23.52" rx=".72" ry="1.75" transform="rotate(72.0 9.97 23.52)"/><ellipse cx="10.49" cy="20.57" rx=".72" ry="1.75" transform="rotate(128.0 10.49 20.57)"/><ellipse cx="14.90" cy="23.34" rx=".72" ry="1.75" transform="rotate(47.7 14.90 23.34)"/><ellipse cx="14.15" cy="20.43" rx=".72" ry="1.75" transform="rotate(103.7 14.15 20.43)"/><ellipse cx="19.31" cy="21.14" rx=".72" ry="1.75" transform="rotate(23.3 19.31 21.14)"/><ellipse cx="17.44" cy="18.79" rx=".72" ry="1.75" transform="rotate(79.3 17.44 18.79)"/><ellipse cx="22.42" cy="17.31" rx=".72" ry="1.75" transform="rotate(-1.0 22.42 17.31)"/><ellipse cx="19.75" cy="15.95" rx=".72" ry="1.75" transform="rotate(55.0 19.75 15.95)"/><ellipse cx="23.69" cy="12.54" rx=".72" ry="1.75" transform="rotate(-25.3 23.69 12.54)"/><ellipse cx="20.69" cy="12.40" rx=".72" ry="1.75" transform="rotate(30.7 20.69 12.40)"/><ellipse cx="22.87" cy="7.68" rx=".72" ry="1.75" transform="rotate(-49.7 22.87 7.68)"/><ellipse cx="20.09" cy="8.79" rx=".72" ry="1.75" transform="rotate(6.3 20.09 8.79)"/></g><path transform="translate(6.72 6.72) scale(.44)" fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="soc sg" href="holders/" aria-label="Source code on GitHub, for token holders"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M15.82 21.46 A10.2 10.2 0 0 1 4.19 5.44" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><ellipse cx="14.03" cy="23.52" rx=".72" ry="1.75" transform="rotate(288.0 14.03 23.52)"/><ellipse cx="13.51" cy="20.57" rx=".72" ry="1.75" transform="rotate(232.0 13.51 20.57)"/><ellipse cx="9.10" cy="23.34" rx=".72" ry="1.75" transform="rotate(-47.7 9.10 23.34)"/><ellipse cx="9.85" cy="20.43" rx=".72" ry="1.75" transform="rotate(-103.7 9.85 20.43)"/><ellipse cx="4.69" cy="21.14" rx=".72" ry="1.75" transform="rotate(-23.3 4.69 21.14)"/><ellipse cx="6.56" cy="18.79" rx=".72" ry="1.75" transform="rotate(-79.3 6.56 18.79)"/><ellipse cx="1.58" cy="17.31" rx=".72" ry="1.75" transform="rotate(1.0 1.58 17.31)"/><ellipse cx="4.25" cy="15.95" rx=".72" ry="1.75" transform="rotate(-55.0 4.25 15.95)"/><ellipse cx="0.31" cy="12.54" rx=".72" ry="1.75" transform="rotate(25.3 0.31 12.54)"/><ellipse cx="3.31" cy="12.40" rx=".72" ry="1.75" transform="rotate(-30.7 3.31 12.40)"/><ellipse cx="1.13" cy="7.68" rx=".72" ry="1.75" transform="rotate(49.7 1.13 7.68)"/><ellipse cx="3.91" cy="8.79" rx=".72" ry="1.75" transform="rotate(-6.3 3.91 8.79)"/><path d="M8.18 21.46 A10.2 10.2 0 0 0 19.81 5.44" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round"/><ellipse cx="9.97" cy="23.52" rx=".72" ry="1.75" transform="rotate(72.0 9.97 23.52)"/><ellipse cx="10.49" cy="20.57" rx=".72" ry="1.75" transform="rotate(128.0 10.49 20.57)"/><ellipse cx="14.90" cy="23.34" rx=".72" ry="1.75" transform="rotate(47.7 14.90 23.34)"/><ellipse cx="14.15" cy="20.43" rx=".72" ry="1.75" transform="rotate(103.7 14.15 20.43)"/><ellipse cx="19.31" cy="21.14" rx=".72" ry="1.75" transform="rotate(23.3 19.31 21.14)"/><ellipse cx="17.44" cy="18.79" rx=".72" ry="1.75" transform="rotate(79.3 17.44 18.79)"/><ellipse cx="22.42" cy="17.31" rx=".72" ry="1.75" transform="rotate(-1.0 22.42 17.31)"/><ellipse cx="19.75" cy="15.95" rx=".72" ry="1.75" transform="rotate(55.0 19.75 15.95)"/><ellipse cx="23.69" cy="12.54" rx=".72" ry="1.75" transform="rotate(-25.3 23.69 12.54)"/><ellipse cx="20.69" cy="12.40" rx=".72" ry="1.75" transform="rotate(30.7 20.69 12.40)"/><ellipse cx="22.87" cy="7.68" rx=".72" ry="1.75" transform="rotate(-49.7 22.87 7.68)"/><ellipse cx="20.09" cy="8.79" rx=".72" ry="1.75" transform="rotate(6.3 20.09 8.79)"/></g><path transform="translate(6.24 6.24) scale(.48)" fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-1.96c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+    <button class="tt" type="button" data-theme-toggle></button>
+    <a class="nbtn l" href="#download">Download</a>
+    <a class="nbtn d" href="#pricing">See plans</a>
+  </nav>
+  <div class="bar">
+    <span class="new">New</span>
+    <svg class="bi" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 3.5h7.5M2 7h5M2 10.5h3.5"/><path d="M9.5 8.5v4M7.5 10.5h4"/><rect x="1" y="1.5" width="10" height="11" rx="1.5" opacity=".0"/></svg>
+    <span class="bt1">Vantyx Vault <span data-ver-plain>0.1.0</span> is out, free to download</span>
+    <span class="vdiv"></span>
+    <span class="avs fips"><i>203</i><i>204</i><i>205</i></span>
+    <span class="bt2">NIST post-quantum</span>
+    <div class="marq" aria-label="What Vantyx is built on"><div class="mtrack" id="mtrack"></div></div>
+  </div>
+  <h1 class="h"><span style="letter-spacing:-.06em">Offline keys.</span><span style="letter-spacing:-.075em">Quantum-safe.</span><span style="letter-spacing:-.105em">Agents on duty.</span></h1>
+  <a class="cta l" href="#download">Download Vantyx Vault</a>
+  <a class="cta d" href="try/">Try it in your browser</a>
+</header>
+
+<section class="s2">
+  <h2><span style="letter-spacing:-.13em">The vault that</span><span style="letter-spacing:-.12em">never touches</span><span style="letter-spacing:-.12em">the internet</span></h2>
+  <p>Vantyx makes your seed phrase and post-quantum keys on your own computer, with no connection. The contract checks a hash-based proof for every approval, and AI agents work online on small allowances you sign once.</p>
+  <div class="cards">
+    <article class="card c1">
+      <canvas data-vid="assets/c1.mp4" aria-hidden="true"></canvas>
+      <div class="ui panel">
+        <span class="sa-logo"><svg viewBox="0 0 10 10" fill="none" stroke="#111" stroke-width="1.05" stroke-linecap="round"><path d="M1.2 4.2a5.4 5.4 0 0 1 7.6 0M2.7 5.7a3.3 3.3 0 0 1 4.6 0"/><circle cx="5" cy="7.6" r=".7" fill="#111"/><path d="M1.5 1.5l7 7"/></svg></span>
+        <span class="sa-name">Vantyx Vault · offline</span>
+        <span class="sa-q">Decoded on this screen before you sign</span>
+        <div class="sa-box"><span id="typed"></span><span class="caret"></span></div>
+        <div class="sa-btn" id="saBtn"><svg viewBox="0 0 10 10" fill="none" stroke="#111" stroke-width="1.1"><path d="M2 5.3 4.1 7.4 8 2.8"/></svg>Sign: hash proof + ML-DSA-65</div>
+        <div class="pcur" id="cur1"><svg viewBox="0 0 12 14" style="width:calc(var(--u)*6);height:calc(var(--u)*7)"><path d="M1 1v10.5l3-2.6 2.1 4.2 1.8-.9-2.1-4.1h4Z" fill="#111" stroke="#fff" stroke-width="1"/></svg><span class="who">You</span></div>
+      </div>
+      <h3 class="ct">Offline Signer</h3>
+      <p class="cd">Every transaction is decoded on a screen the internet can't reach.</p>
+    </article>
+    <article class="card c2">
+      <canvas data-vid="assets/c2.mp4" aria-hidden="true"></canvas>
+      <div class="ui dlg">
+        <div class="r" style="top:calc(var(--u)*8)"><span class="ph">Agent permission</span><span class="sel" data-s="0">30 days<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4 5 6.5 7.5 4"/></svg></span></div>
+        <hr style="top:calc(var(--u)*25)">
+        <div class="r" style="top:calc(var(--u)*32)"><b>Signed limits</b></div>
+        <div class="row" data-r="0" style="top:calc(var(--u)*41);height:calc(var(--u)*15)"></div>
+        <div class="r" style="top:calc(var(--u)*43)"><span class="acc"><i><svg viewBox="0 0 10 10" fill="none" stroke="#555" stroke-width="1"><circle cx="4" cy="3.3" r="1.7"/><path d="M1.2 8.6c.4-1.8 1.5-2.7 2.8-2.7s2.4.9 2.8 2.7M7.5 4.2h2M8.5 3.2v2"/></svg></i><span>Daily cap<small>5 USDG per day, enforced on chain</small></span></span></div>
+        <div class="r" style="top:calc(var(--u)*60)"><span class="acc"><i><svg viewBox="0 0 10 10" fill="none" stroke="#555" stroke-width="1"><path d="M5 1.5v2M5 6.5v2M1.5 5h2M6.5 5h2M2.6 2.6l1.3 1.3M6.1 6.1l1.3 1.3M2.6 7.4l1.3-1.3M6.1 3.9l1.3-1.3"/></svg></i><span>Recipients<small>Any, or one fixed address</small></span></span></div>
+        <div class="r" style="top:calc(var(--u)*80)"><b>Agents with access</b><svg viewBox="0 0 10 10" fill="none" stroke="#333" stroke-width="1.3" style="width:calc(var(--u)*4);height:calc(var(--u)*4)"><path d="M2.5 6 5 3.5 7.5 6"/></svg></div>
+        <div class="row" data-r="1" style="top:calc(var(--u)*90);height:calc(var(--u)*20)"></div>
+        <div class="r" style="top:calc(var(--u)*93)"><span class="acc"><i><svg viewBox="0 0 10 10" fill="none" stroke="#555" stroke-width="1"><rect x="1.8" y="2.6" width="6.4" height="5.4" rx="1.2"/><path d="M5 1v1.6M3.6 5h.01M6.4 5h.01"/></svg></i><span>Scout<small>research · pays for data</small></span></span><span class="sel" data-s="1">Active<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4 5 6.5 7.5 4"/></svg></span></div>
+        <div class="row" data-r="2" style="top:calc(var(--u)*112);height:calc(var(--u)*20)"></div>
+        <div class="r" style="top:calc(var(--u)*115)"><span class="acc"><i><svg viewBox="0 0 10 10" fill="none" stroke="#555" stroke-width="1"><rect x="1.8" y="2.6" width="6.4" height="5.4" rx="1.2"/><path d="M5 1v1.6M3.6 5h.01M6.4 5h.01"/></svg></i><span>Guardian<small>can only send funds home</small></span></span><span class="sel" data-s="2">Armed<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4 5 6.5 7.5 4"/></svg></span></div>
+        <div class="pcur" id="cur2"><svg viewBox="0 0 12 14" style="width:calc(var(--u)*10);height:calc(var(--u)*12)"><path d="M1 1v10.5l3-2.6 2.1 4.2 1.8-.9-2.1-4.1h4Z" fill="#111" stroke="#fff" stroke-width=".9"/></svg></div>
+      </div>
+      <h3 class="ct">Scoped Agents</h3>
+      <p class="cd">Agents spend from an allowance you sign once, never from the vault.</p>
+    </article>
+    <article class="card c3">
+      <canvas data-vid="assets/c3.mp4" aria-hidden="true"></canvas>
+      <div class="ui ch">
+        <span class="t">Daily cap used (example)</span><span class="k">⋮</span>
+        <span class="v" id="pct">68%</span><span class="vs">3.4 of 5 USDG today</span>
+        <div class="lg"><span><i style="background:#c9cbd1"></i>Data</span><span><i style="background:#6b6d73"></i>Gas</span><span><i style="background:#0e0e12"></i>Trades</span></div>
+        <div class="bars" id="rbars"></div>
+        <div class="mo"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div class="pcur" id="cur3"><svg viewBox="0 0 12 14" style="width:calc(var(--u)*10);height:calc(var(--u)*12)"><path d="M1 1v10.5l3-2.6 2.1 4.2 1.8-.9-2.1-4.1h4Z" fill="#111" stroke="#fff" stroke-width=".9"/></svg></div>
+      </div>
+      <h3 class="ct">Guardian 24/7</h3>
+      <p class="cd">If danger shows up while you sleep, funds move to your cold address.</p>
+    </article>
+  </div>
+</section>
+
+<section class="feat" id="features"><span id="agents" class="anchor"></span>
+  <div class="fcol">
+    <div class="tabs rv" id="tabs" role="tablist" aria-label="What Vantyx does">
+      <span class="slab" id="slab"></span>
+      <button class="tab on" role="tab" aria-selected="true">Vault<span class="prog"><i></i></span></button>
+      <button class="tab" role="tab" aria-selected="false">Agents<span class="prog"><i></i></span></button>
+      <button class="tab" role="tab" aria-selected="false">Guardian<span class="prog"><i></i></span></button>
+      <button class="tab" role="tab" aria-selected="false">Recovery<span class="prog"><i></i></span></button>
+    </div>
+    <h2 class="fh swap rv" id="fh">Keys born offline, kept offline</h2>
+    <p class="fp swap rv" id="fp">A 24-word seed made on your own computer gives three post-quantum keys: ML-DSA-65 signs every action, SLH-DSA-128s signs the vault’s birth and every key rotation, and ML-KEM-768 seals the status it reads back. None of them ever leaves the device.</p>
+    <div class="items" id="items"></div>
+  </div>
+  <div class="fimg rv" id="fimg">
+    <canvas id="featCv" aria-label="A legionary standing guard at the vault door" role="img"></canvas>
+    <div class="glass" id="glass"><div class="gch">
+      <div class="gt" id="gtitle">Offline signatures this week<em>⋮</em></div>
+      <div class="gbars" id="gbars"><div class="guide" id="guide"><span class="tag" id="gtag">Average</span></div></div>
+      <div class="gdays" id="gdays"></div>
+    </div></div>
+  </div>
+</section>
+
+
+<section class="dl" id="download">
+  <div>
+    <h2 class="sec-h rv">Download the<br>offline vault</h2>
+    <p class="sec-p rv">Install once, then switch Wi-Fi off. Keys are made, kept and used on your machine. Signatures leave as an animated QR or a file, never over a network.</p>
+    <div class="qr rv" aria-hidden="true"><canvas id="qrCv" width="33" height="33"></canvas></div>
+    <div class="qr-cap rv"><span id="qrFrame">frame 1 / 27</span><span>7.9 KB · one fast-mode approval</span></div>
+  </div>
+  <div class="oslist">
+    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-4.1ZM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4Z"/></svg><b>macOS</b><span>One universal app for every Apple Silicon Mac (M1 and newer) and Intel Macs.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_universal.dmg" data-dl="dmg" download>Download .dmg</a></div><em><span data-ver>v0.1.0</span> · FREE</em></div>
+    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.4 10.4 4.4v7.1H3Zm8.3-1.1L21 3v8.5h-9.7ZM3 12.4h7.4v7.1L3 18.5Zm8.3 0H21V21l-9.7-1.3Z"/></svg><b>Windows</b><span>Windows 10 and 11, as an MSI or a setup program.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_x64-setup.exe" data-dl="exe" download>Setup .exe</a><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_x64_en-US.msi" data-dl="msi" download>.msi</a></div><em><span data-ver>v0.1.0</span> · FREE</em></div>
+    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-2.2 0-3.4 1.9-3.4 4.6 0 1.3.3 2.3-.4 3.6-.8 1.4-2.6 3.5-2.6 6.2 0 .8.2 1.4.5 1.9-.6.4-1.4.6-1.6 1.2-.3.8.6 1.5 2.1 1.9 1.1.3 1.9.6 2.6.6.6 0 1-.3 1.3-.7.4.1.9.1 1.5.1s1.1 0 1.5-.1c.3.4.7.7 1.3.7.7 0 1.5-.3 2.6-.6 1.5-.4 2.4-1.1 2.1-1.9-.2-.6-1-.8-1.6-1.2.3-.5.5-1.1.5-1.9 0-2.7-1.8-4.8-2.6-6.2-.7-1.3-.4-2.3-.4-3.6C15.4 3.9 14.2 2 12 2Zm-1.4 4.2c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1Zm2.8 0c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1ZM12 9.4c.8 0 1.9.6 1.9 1s-1.1 1-1.9 1-1.9-.6-1.9-1 1.1-1 1.9-1Z"/></svg><b>Linux</b><span>Runs on any modern distribution. The AppImage is the recommended download, no root needed.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_amd64.AppImage" data-dl="appimage" download>.AppImage</a><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_amd64.deb" data-dl="deb" download>.deb</a><a href="/download/v0.1.0/Vantyx.Vault-0.1.0-1.x86_64.rpm" data-dl="rpm" download>.rpm</a></div><em><span data-ver>v0.1.0</span> · FREE</em></div>
+    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3.5 4.5h17v15h-17Z M7 9l3 3-3 3 M12.5 15H17"/></svg><b>Command line</b><span>The online half in one command: relayer, agents, Guardian and a local dashboard. Runs on Windows, macOS and Linux.</span><code>npx vantyx-cli companion</code><div class="getbtns"><a href="https://www.npmjs.com/package/vantyx-cli" target="_blank" rel="noopener">npm package</a><a href="https://www.npmjs.com/package/vantyx-cli#readme" target="_blank" rel="noopener">Commands</a></div><em>NODE 22+ · FREE</em></div>
+    <p class="verify rv">Every release ships with a <a href="/download/v0.1.0/SHA256SUMS" data-dl="sums">SHA256SUMS</a> file. Check a download before you run it: <code data-shasum>shasum -a 256 Vantyx.Vault_0.1.0_universal.dmg</code>.</p>
+  </div>
+</section>
+
+<section class="howsec" id="first-open">
+  <h2 class="sec-h rv">Open it the<br>first time</h2>
+  <p class="sec-p rv">Vantyx Vault isn't signed by Apple or Microsoft yet, so your computer asks once before the first launch. Check the SHA-256 above, then follow the steps for your system.</p>
+  <div class="hcards">
+    <article class="hc rv">
+      <div class="hv"><video data-howto="mac" muted loop playsinline preload="none" poster="assets/howto-mac.jpg?v=2" aria-label="macOS: how to open Vantyx Vault the first time"></video></div>
+      <h3>macOS</h3>
+      <p>macOS asks once, then it opens normally.</p>
+      <ol><li>Drag Vantyx Vault into Applications and open it</li><li>macOS can't check it yet: click <b>Done</b></li><li>System Settings → Privacy &amp; Security → <b>Open Anyway</b></li></ol>
+    </article>
+    <article class="hc rv">
+      <div class="hv"><video data-howto="win" muted loop playsinline preload="none" poster="assets/howto-win.jpg?v=2" aria-label="Windows: how to open Vantyx Vault the first time"></video></div>
+      <h3>Windows</h3>
+      <p>SmartScreen asks once, then it installs.</p>
+      <ol><li>Open the setup .exe you downloaded</li><li>On the SmartScreen screen, click <b>More info</b></li><li>Check the file name, then click <b>Run anyway</b></li></ol>
+    </article>
+    <article class="hc rv">
+      <div class="hv"><video data-howto="linux" muted loop playsinline preload="none" poster="assets/howto-linux.jpg?v=2" aria-label="Linux: how to open Vantyx Vault the first time"></video></div>
+      <h3>Linux</h3>
+      <p>No warning. Pick the package for your system.</p>
+      <ol><li>AppImage: <code>chmod +x</code>, then run it</li><li>Ubuntu, Debian: <code>sudo apt install ./….deb</code></li><li>Fedora: <code>sudo dnf install ./….rpm</code></li></ol>
+    </article>
+  </div>
+</section>
+
+<section class="holdsec" id="holders">
+  <div class="hl-text">
+    <h2 class="sec-h rv">What holders<br>get</h2>
+    <p class="sec-p rv">The source code is for token holders. Hold the minimum and you can read every line yourself, so you never have to take our word that there is no backdoor.</p>
+    <ol class="perks rv">
+      <li><span><b>The full source on GitHub.</b> The offline vault, the companion, the contract and the post-quantum core, line by line.</span></li>
+      <li><span><b>The holders repo.</b> The roadmap, early builds and dev notes before they ship.</span></li>
+      <li><span><b>Guardian Pro, free.</b> AI agents and the hosted 24/7 Guardian while your vault holds the minimum.</span></li>
+      <li><span><b>Nothing to claim.</b> Checked on chain every 30 minutes. Access ends below the minimum and comes back when you hold again.</span></li>
+    </ol>
+    <a class="hl-go rv" href="holders/">Get GitHub access</a>
+  </div>
+  <div class="hc hl-vid rv">
+    <div class="hv"><video data-howto="holders" muted loop playsinline preload="none" poster="assets/howto-holders.jpg?v=1" aria-label="How a holder gets read access to the source code on GitHub"></video></div>
+    <p class="hl-cap">Type your GitHub username, sign once with the wallet that holds the token, accept the invitation, read the code.</p>
+  </div>
+</section>
+
+<section class="price" id="pricing">
+  <div class="head">
+    <div><h2 class="sec-h rv">The vault is free.<br>The guard is paid.</h2><p class="sec-p rv">Offline security never sits behind a paywall. Guardian Pro adds what runs online: AI agents and the 24/7 Guardian.</p></div>
+    <div class="bill rv" id="bill"><button class="on" data-b="m">Monthly</button><button data-b="y">Yearly · 2 months free</button></div>
+  </div>
+  <div class="plans">
+    <div class="plan rv"><h3>Core</h3><div class="amt">$0<small>forever</small></div><p class="sub">The offline vault and its post-quantum keys.</p>
+      <ul><li>24-word seed, made offline</li><li>ML-DSA-65, SLH-DSA and ML-KEM-768 keys</li><li>Duress password and decoy vault</li><li>Every action shown in plain words</li><li>Shamir 2-of-3 backup</li><li>Send USDG, fast or strict mode</li></ul><a href="#download"><span>Download</span></a></div>
+    <div class="plan hot rv" id="proPlan"><h3>Guardian Pro</h3>
+      <div class="how" role="tablist" aria-label="How to get Guardian Pro"><button class="on" data-how="pay" role="tab" aria-selected="true">Pay</button><button data-how="hold" role="tab" aria-selected="false">Hold the token</button></div>
+      <div class="amt pay" data-m="$19" data-y="$190">$19<small data-m="/ month" data-y="/ year">/ month</small></div>
+      <div class="amt hold">$0<small>while you hold</small></div>
+      <p class="sub pay">For one person who wants a guard on duty. Pay in USDG; cards soon.</p>
+      <p class="sub hold">Keep the token minimum in your vault and Pro is yours, no card needed.</p>
+      <ul><li>Everything in Core</li><li>AI agents on signed allowances: scheduled payments and x402</li><li>Guardian 24/7, hosted by Vantyx, with evacuation</li><li>Or run agents and Guardian yourself with vantyx-cli</li><li class="pay">Pay in USDG on Robinhood Chain</li><li class="pay">Visa, Mastercard and more: soon</li><li class="hold">Checked on chain, nothing to claim</li><li class="hold">Ends when you drop below the minimum</li></ul>
+      <a class="pay" href="subscribe/?plan=pro"><span>Pay with USDG</span></a><a class="hold" href="#pricing"><span>Token at launch</span></a></div>
+    <div class="plan rv"><h3>Team</h3><div class="amt" data-m="$79" data-y="$790">$79<small data-m="/ month" data-y="/ year">/ month</small></div><p class="sub">For funds, DAOs and desks.</p>
+      <ul><li>Everything in Guardian Pro</li><li>Priority support from the team</li><li>Early access to new agent types</li><li>Pay in USDG; cards soon</li></ul><a href="subscribe/?plan=team"><span>Pay with USDG</span></a></div>
+  </div>
+  <p class="note rv">Launch prices, per vault. Core is the offline vault and its post-quantum keys, free forever. Agents and the Guardian come with Guardian Pro. Pay in USDG on Robinhood Chain; Visa, Mastercard and other methods are coming soon. Guardian Pro can also come from the vault holding the token minimum, checked on chain. The token and its minimum are announced at launch.</p>
+</section>
+
+<section class="band" id="vault-band">
+  <canvas id="bandCv" aria-label="The emperor eating with his legion by torchlight, the online sky torn open to the offline night behind it" role="img"></canvas>
+  <div class="copy">
+    <h2><span class="ln" data-rv><span>Online outside.</span></span><span class="ln" data-rv><span>Offline inside.</span></span></h2>
+    <div class="bb"><p>Tear the sky: the internet is only the window. Your keys stay behind it, in the dark, where no one can reach them.</p><a href="#download">Download Vantyx Vault</a></div>
+  </div>
+  <div class="hint" id="hint">Move to tear the sky</div>
+</section>
+
+<footer><span>© 2026 Vantyx Labs</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://x.com/vantyxvault" rel="noopener">X</a> · <a href="holders/">Source (holders)</a> · <a href="#" onclick="document.querySelector('.vx-fab').click();return false">Contact us</a></span></footer>
+</div>
+
+<script>
+(() => {
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const LOOP = 7;                        // the design runs on one 7-second cycle
+const C = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+const PAL = { blue: [C("#4c7fd0"), C("#ffffff")], navy: [C("#2a4f8f"), C("#d4e2f6")] };
+const DARK = C("#132a55");
+const ASSET_V = "20261206e";   // bump when an asset changes so browsers fetch the new file
+const CAN_WEBM = !!document.createElement("video").canPlayType('video/webm; codecs="vp9"');
+
+/* ============ dither renderer: luminance video -> 4x4 ordered dither in two colours ============ */
+const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+const FS = `precision highp float;
+uniform sampler2D uA;uniform vec2 uRes;uniform float uCell,uTime,uMode,uSplit,uHasA,uEnc;uniform vec3 uDk;
+uniform vec3 uA0,uA1,uB0,uB1;uniform vec4 uRect,uExt;uniform float uZ;uniform vec3 uT[18];uniform vec3 uCur;
+float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
+float bayer(vec2 a){return b2(.5*a)*.25+b2(a);}
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),u.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x),u.y)*2.-1.;}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
+float smax(float a,float b,float k){float h=clamp(.5+.5*(a-b)/k,0.,1.);return mix(b,a,h)+k*h*(1.-h);}
+float colS(float x,float y,float st){float s=0.;for(int k=-4;k<=4;k++){s+=texture2D(uA,vec2(x,clamp(y+float(k)*st,0.,.999))).r*(5.-abs(float(k)));}return s/25.;}
+float col(float x,float y){return mix(texture2D(uA,vec2(x,y)).r,colS(x,y,.016),smoothstep(.42,.58,y));}
+float Br2(float sx){return .025+(sx-1.);}
+float strip(float d,float y,float P){float a=fract(d/P),w=abs(a-.5)*2.;return mix(col(.05+a*P,y),col(.05+fract(a+.5)*P,y),smoothstep(.35,.65,w));}
+float lumA(vec2 s){
+ if(uExt.w>.5){
+  float sx=(s.x-uExt.x)/uExt.y, y=min(s.y/uZ,.999), P=uExt.z, B=.09;
+  if(sx>=0.&&sx<=1.){
+   float v=texture2D(uA,vec2(sx,y)).r;
+   if(sx<B){v=mix(strip(B-sx,y,P),v,smoothstep(0.,B,sx));}
+   float r=1.-sx,Br=.05;
+   if(r<Br){float sky=smoothstep(.40,.58,y);v=mix(mix(strip(.5*P+Br-r,y,P),colS(.997,y,.03),sky),v,smoothstep(0.,Br,r));}
+   return v;}
+  if(sx<0.)return strip(B-sx,y,P);
+  float d=sx-1., sky=smoothstep(.40,.58,y);
+  float edge=colS(.997,y,.03);
+  return mix(strip(.5*P+Br2(sx),y,P),mix(edge,strip(.5*P+Br2(sx),y,P),smoothstep(0.,.25,d)),sky);
+ }
+ vec2 uv=uRect.xy+s*uRect.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 0.;return texture2D(uA,uv).r;}
+void main(){
+ vec2 cell=floor(gl_FragCoord.xy/uCell), cc=(cell+.5)*uCell, s=cc/uRes;
+ float th=bayer(cell);
+ float la=uHasA>.5?lumA(s):0.;
+ if(uExt.w>.5&&la>.01){ // the filled sides: break the dither's first threshold into an organic edge instead of a ruled line
+  float sx=(s.x-uExt.x)/uExt.y, ext=sx<0.?smoothstep(0.,.06,-sx):(sx>1.?smoothstep(0.,.06,sx-1.):0.);
+  la+=ext*smoothstep(.36,.6,s.y)*(.07*vn(cell*.045+3.)+.04*(h21(cell)-.5));
+ }
+ vec3 col=mix(uA0,uA1,step(th,la-.002));
+ if(uEnc>.5){float t=la*1.25-.25;col=t<0.?mix(uA0,uDk,clamp(-t/.21,0.,1.)):(t<.07?uA0:mix(uA0,uA1,step(th,clamp((t-.05)*1.5,0.,1.)-.002)));}
+ if(uMode>.5){
+  vec2 p=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  float f=p.x-(uSplit+p.y*.09+.17*fbm(vec2(p.y*1.6,4.2)));
+  for(int i=0;i<18;i++){vec3 t=uT[i];if(t.z>0.)f=smax(f,t.z-length(p-t.xy),.045);}
+  if(uCur.z>0.)f=smax(f,uCur.z-length(p-uCur.xy),.045);
+  f+=.05*vn(p*13.)+.022*vn(p*42.+7.)+.006*vn(p*120.+3.);
+  float aa=1.5/uRes.y, w=mix(.007,.022,.5+.5*vn(p*9.+11.));
+  // the night underneath: drifting dithered stars on navy
+  vec2 q=cc/uRes.y;float st=pow(max(0.,h21(floor(q*170.))-.965)/.035,2.)*(.55+.45*sin(uTime*1.7+h21(floor(q*170.)+3.)*40.));
+  float lb=clamp(st,0.,1.);
+  lb*=mix(.45,1.,smoothstep(0.,.075,f));
+  vec3 night=mix(uB0,uB1,step(th,lb));
+  // the lifted paper lip darkens the dithered sky just outside the tear
+  float e=max(-f-w,0.);float lip=la*(1.-.35*(1.-smoothstep(0.,.05,e)));
+  vec3 day=mix(uA0,uA1,step(th,lip-.002));
+  float inHole=smoothstep(-aa,aa,f), inCore=smoothstep(-w-aa,-w+aa,f)*(1.-inHole);
+  vec3 paper=vec3(.97,.975,.995)*(.96+.04*(.5+.5*vn(p*vec2(260.,90.))));
+  col=mix(mix(day,paper,inCore),night,inHole);
+ }
+ gl_FragColor=vec4(col,1.);
+}`;
+
+function ditherCanvas(cv, { src = null, video = null, pal, pal2 = null, cell = 1, rect = null, mode = 0, life = 3.6, enc = 0, extend = false, onFirstMove = null }) {
+  if (src) src = src.replace(/\.(mp4|webm)$/, "") + (CAN_WEBM ? ".webm" : ".mp4") + "?v=" + ASSET_V;
+  const gl = cv.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false });
+  if (!gl) { cv.style.background = "#4c7fd0"; return null; }
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const al = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; for (const n of ["uA", "uRes", "uCell", "uTime", "uMode", "uSplit", "uHasA", "uEnc", "uDk", "uExt", "uZ", "uA0", "uA1", "uB0", "uB1", "uRect", "uT", "uCur"]) U[n] = gl.getUniformLocation(pr, n);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const v = video || Object.assign(document.createElement("video"), { src, muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto", crossOrigin: "anonymous" });
+  v.muted = true; v.setAttribute("playsinline", ""); if (!video) v.play().catch(() => {});
+  const fz = new URLSearchParams(location.search).get("t"); if (fz != null) v.addEventListener("loadeddata", () => { v.pause(); v.currentTime = +fz; v.play = () => Promise.resolve(); }, { once: true });
+  let W = 1, H = 1, dpr = 1, visible = true, raf = 0, hasFrame = false;
+  const tears = []; let cur = null, lastAdd = null;
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); const r = cv.getBoundingClientRect(); W = Math.max(1, Math.round(r.width * dpr)); H = Math.max(1, Math.round(r.height * dpr)); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+  size(); new ResizeObserver(size).observe(cv);
+  if (mode === 1 && !REDUCED) {
+    const toP = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - r.width / 2) / r.height, -(e.clientY - r.top - r.height / 2) / r.height]; };
+    cv.addEventListener("pointermove", (e) => { const p = toP(e), now = performance.now() / 1000; cur = p; if (onFirstMove) { onFirstMove(); onFirstMove = null; }
+      if (!lastAdd || Math.hypot(p[0] - lastAdd[0], p[1] - lastAdd[1]) > .055) { tears.push({ x: p[0], y: p[1], r: .085 + Math.random() * .03, born: now, life }); lastAdd = p; while (tears.length > 18) tears.shift(); } });
+    cv.addEventListener("pointerleave", () => { cur = null; lastAdd = null; });
+    cv.addEventListener("pointerdown", (e) => { const p = toP(e); tears.push({ x: p[0], y: p[1], r: .17, born: performance.now() / 1000, life: 4.2 }); while (tears.length > 18) tears.shift(); });
+  }
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) { v.play().catch(() => {}); if (!raf) raf = requestAnimationFrame(frame); } else v.pause(); }, { rootMargin: "200px" }).observe(cv);
+  v.addEventListener("loadeddata", () => { if (!raf) raf = requestAnimationFrame(frame); });
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const arr = new Float32Array(54); const t0 = performance.now() / 1000;
+  function frame(ms) {
+    raf = 0; const now = ms / 1000;
+    if (v.readyState >= 2) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); hasFrame = true; }
+    const rc = typeof rect === "function" ? rect(W / H, (v.videoWidth || 1) / (v.videoHeight || 1)) : (rect || [0, 0, 1, 1]);
+    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uCell, Math.max(1, cell() * dpr)); gl.uniform1f(U.uTime, now - t0);
+    if (extend) { const vA = (v.videoWidth || 740) / (v.videoHeight || 578), Z = typeof extend === "number" ? extend : 1, wv = Math.min(1, (Z * H * vA) / W); gl.uniform4f(U.uExt, Math.max(0, 1 - wv - .06), wv, .11, 1); gl.uniform1f(U.uZ, Z); } else { gl.uniform4f(U.uExt, 0, 1, .16, 0); gl.uniform1f(U.uZ, 1); }
+    gl.uniform1f(U.uMode, mode); gl.uniform1f(U.uEnc, enc); gl.uniform3fv(U.uDk, DARK); gl.uniform1f(U.uHasA, hasFrame ? 1 : 0); gl.uniform4f(U.uRect, rc[0], rc[1], rc[2], rc[3]);
+    gl.uniform3fv(U.uA0, pal[0]); gl.uniform3fv(U.uA1, pal[1]); gl.uniform3fv(U.uB0, (pal2 || pal)[0]); gl.uniform3fv(U.uB1, (pal2 || pal)[1]);
+    if (mode === 1) {
+      const k = REDUCED ? 1 : Math.min(1, (now - t0 - .5) / 1.5), e = 1 - Math.pow(1 - Math.max(0, k), 4);
+      const fin = .1 * (W / H), start = .5 * (W / H) + .35; gl.uniform1f(U.uSplit, start + (fin - start) * e);
+      arr.fill(0); let n = 0;
+      for (let i = tears.length - 1; i >= 0; i--) if (now - tears[i].born > tears[i].life) tears.splice(i, 1);
+      for (const tr of tears) { const a = now - tr.born, g = sm(0, .07 * tr.life, a), r = tr.r * g * (1 - sm(.07 * tr.life, tr.life, a)); arr.set([tr.x, tr.y, r], n * 3); n++; }
+      gl.uniform3fv(U.uT, arr); gl.uniform3f(U.uCur, cur ? cur[0] : 0, cur ? cur[1] : 0, cur ? .075 : 0);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (visible) raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  return v;
+}
+const setU = () => { if (innerWidth > 760) document.documentElement.style.setProperty("--u", document.documentElement.clientWidth / 740 + "px"); else document.documentElement.style.removeProperty("--u"); };
+setU(); addEventListener("resize", setU);
+const U = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u")) || (Math.min(innerWidth, 1480) / 740);
+const unitPx = () => { const t = document.createElement("div"); t.style.width = "calc(var(--u)*100)"; t.style.position = "absolute"; document.body.appendChild(t); const w = t.getBoundingClientRect().width / 100; t.remove(); return w; };
+let UPX = unitPx(); addEventListener("resize", () => (UPX = unitPx()));
+const cell = () => UPX;   // one dither cell = one pixel of the 740 px design (cards)
+const fine = () => 1;     // photographic layers: one dither cell per CSS pixel, for a fine, smooth grain
+// cover-fit a video into an element, with a focus point
+const cover = (fx, fy, zoom = 1) => (A, vA) => { let w = 1, h = 1; if (A > vA) h = vA / A; else w = A / vA; w /= zoom; h /= zoom; return [fx * (1 - w), fy * (1 - h), w, h]; };
+
+// the hero loop is rendered wide offline (legion on the left, a margin on the right, sky above), so the page only fits it
+const heroVid = ditherCanvas($("heroCv"), { src: "assets/hero-wide.mp4", pal: PAL.blue, cell: fine, rect: cover(1, 0) });
+document.querySelectorAll("canvas[data-vid]").forEach((c) => ditherCanvas(c, { src: c.dataset.vid, pal: PAL.navy, cell, rect: [0, 0, 1, 1], enc: 1 }));
+const hint = $("hint");
+ditherCanvas($("featCv"), { src: "assets/vault.mp4", pal: PAL.navy, cell: fine, rect: cover(.3, .55, 1.0) });
+ditherCanvas($("bandCv"), { src: "assets/feast.mp4", pal: PAL.blue, pal2: PAL.navy, cell: fine, mode: 1, life: 3.6, rect: cover(.43, .62, 1), onFirstMove: () => hint.classList.add("gone") });
+
+/* ============ hero intro: lines rise out of a blur, buttons follow ============ */
+requestAnimationFrame(() => requestAnimationFrame(() => $("hero").classList.remove("intro")));
+
+/* ============ logo marquee ============ */
+const I = {
+  tally: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2v10M6 2v10M9 2v10M1.5 9.5 11.5 4.5"/></svg>',
+  kelvra: '<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="7" r="2.7" fill="currentColor"/></svg>',
+  north: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 12.5V1.8l9 10.6V1.5"/></svg>',
+  base: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5.6"/><path d="M4 8.8 6.2 6.6l1.6 1.5L10.2 5.3"/></svg>',
+  quill: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 12C4 7 7 3.5 12.3 1.7 11.5 7 8 10.5 2 12Zm0 0 6-6"/></svg>',
+};
+const L = ["ML-DSA-65 · FIPS 204", "SLH-DSA-128s · FIPS 205", "ML-KEM-768 · FIPS 203", "BIP-39 seed phrase", "Argon2id", "XChaCha20-Poly1305", "Shamir 2-of-3", "x402"].map((t, i) => `<span class="mi${i % 3 === 2 ? " mono" : ""}">${t}</span>`).join("");
+$("mtrack").innerHTML = L + L.replace(/class="mi/g, 'aria-hidden="true" class="mi') + L.replace(/class="mi/g, 'aria-hidden="true" class="mi') + L.replace(/class="mi/g, 'aria-hidden="true" class="mi');
+
+/* ============ card UI, driven by the hero video's clock so everything shares the 7 s cycle ============ */
+const FREEZE = new URLSearchParams(location.search).get("t");
+const clock = () => FREEZE != null ? +FREEZE : (heroVid && heroVid.readyState >= 2 ? heroVid.currentTime : performance.now() / 1000) % LOOP;
+const lerpPath = (keys, t) => { // keys: [t, x, y, opacity]
+  if (t <= keys[0][0]) return keys[0]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const a = keys[i - 1], b = keys[i], k = (t - a[0]) / (b[0] - a[0]), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return [t, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e, a[3] + (b[3] - a[3]) * e]; }
+  return keys[keys.length - 1];
+};
+const TEXT = "Example: send 500 USDG to 0x9a3f…c21e\nNew address: never used before";
+// card-local coordinates in design units, relative to each UI box
+const P1 = [[0, 108, 108, 1], [1.1, 108, 110, 1], [1.7, 80, 128, 1], [2.2, 68, 142, 1], [2.6, 74, 141, 1], [3.0, 66, 144, 1], [3.6, 68, 143, 1], [4.2, 71, 141, 1], [4.6, 69, 148, 1], [5.1, 96, 130, 1], [5.6, 110, 108, 1], [7, 108, 108, 1]];
+const P2 = [[0, 70, 30, 0], [3.6, 70, 30, 0], [3.9, 70, 30, 1], [4.4, 74, 102, 1], [4.9, 80, 108, 1], [5.4, 126, 104, 1], [5.9, 128, 100, 1], [6.2, 128, 100, 0], [7, 70, 30, 0]];
+const P3 = [[0, 84, 64, 1], [0.4, 92, 62, 0], [5.6, 40, 66, 0], [5.9, 44, 66, 1], [6.5, 72, 62, 1], [7, 84, 64, 1]];
+const BARS = [[40, 62, 98], [98, 55, 98], [52, 75, 98], [55, 20, 98], [98, 85, 30], [66, 85, 98], [98, 35, 55]];
+$("rbars").innerHTML = BARS.map((g) => `<div class="grp">${g.map((h) => `<i style="--h:${h}%"></i>`).join("")}</div>`).join("");
+const cur1 = $("cur1"), cur2 = $("cur2"), cur3 = $("cur3"), typed = $("typed"), saBtn = $("saBtn"), pct = $("pct");
+const sels = [...document.querySelectorAll(".sel")], rows = [...document.querySelectorAll(".row")];
+const put = (el, k) => { el.style.transform = `translate(calc(var(--u)*${k[1].toFixed(2)}),calc(var(--u)*${k[2].toFixed(2)}))`; el.style.opacity = k[3].toFixed(3); };
+function cards() {
+  const t = clock();
+  const n = Math.round(Math.min(1, t / 1.5) * TEXT.length); if (typed.textContent.length !== n) typed.textContent = TEXT.slice(0, n);
+  put(cur1, lerpPath(P1, t)); saBtn.classList.toggle("hot", t > 2.75 && t < 3.35);
+  const k2 = lerpPath(P2, t); put(cur2, k2);
+  rows.forEach((r, i) => r.classList.toggle("hot", k2[3] > .5 && ((i === 1 && t > 4.3 && t < 5.2))));
+  sels.forEach((s, i) => s.classList.toggle("hot", i === 1 && t > 5.3 && t < 6.1));
+  put(cur3, lerpPath(P3, t));
+  const pk = Math.min(1, Math.max(0, (t - .1) / .9)), pv = Math.round(68 * (1 - Math.pow(1 - pk, 3)));
+  if (pct.textContent !== pv + "%") pct.textContent = pv + "%";
+  requestAnimationFrame(cards);
+}
+if (REDUCED) { typed.textContent = TEXT; pct.textContent = "86%"; [cur1, cur2, cur3].forEach((c) => (c.style.opacity = 0)); } else requestAnimationFrame(cards);
+
+/* ============ features: tabs, swapping copy, chart (layout from the Halden page) ============ */
+const ICONS = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3 4.5 6v5.5c0 4.4 3.2 8.3 7.5 9.5 4.3-1.2 7.5-5.1 7.5-9.5V6Z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg>',
+];
+const TABS = [
+  { h: "Keys born offline, kept offline", p: "A 24-word seed made on your own computer gives three post-quantum keys: ML-DSA-65 signs every action, SLH-DSA-128s signs the vault’s birth and every key rotation, and ML-KEM-768 seals the status it reads back. None of them ever leaves the device.",
+    items: [["Seed phrase", "24 words, made with no connection"], ["ML-DSA-65", "Identity signature on every action"], ["Fast or Strict", "You pick how the chain checks approvals"], ["Duress password", "A second password opens a decoy vault"]],
+    title: "Example: Offline signatures this week", tag: "Average", bars: [14, 56, 74, 100, 74, 56, 56], hi: 3, g: 60 },
+  { h: "Agents get an allowance, not your keys", p: "Sign one permission offline: a daily cap, a total cap, an expiry and, if you like, one fixed recipient. The vault contract enforces it.",
+    items: [["Daily cap", "Spending stops at the limit you signed"], ["Total cap", "The most it can ever spend"], ["x402 payments", "Agents pay for APIs per call"], ["Scheduled", "Recurring payments on a timer"]],
+    title: "Example: Agent spend vs daily cap", tag: "Daily cap", bars: [40, 48, 62, 70, 96, 30, 22], hi: 4, g: 80 },
+  { h: "A guard that never sleeps", p: "Guardian watches around the clock. If something goes wrong it can do one thing: move the vault’s USDG, Vantyx tokens and ETH to the cold address your vault signed.",
+    items: [["Watch 24/7", "Every USDG outflow from the vault"], ["Evacuate", "Destination signed by your vault"], ["Your rules", "Single and daily outflow limits"], ["Agents off", "Every allowance ends on evacuation"]],
+    title: "Example: Guardian checks per day", tag: "Normal range", bars: [30, 44, 58, 88, 72, 90, 64], hi: 3, g: 50 },
+  { h: "Lose the laptop, not the vault", p: "Restore from 24 words or from two of three backup shares on any offline machine, and rotate to fresh keys without moving funds.",
+    items: [["Restore", "Same keys from the same 24 words"], ["Shamir 2-of-3", "Any two of three shares recover it"], ["Key rotation", "Fresh one-time keys, same vault"], ["Checksums", "SHA-256 for every download"]],
+    title: "Example: Recovery drills", tag: "Target", bars: [52, 92, 66, 60, 78, 36, 44], hi: 1, g: 30 },
+];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const gbars = $("gbars"); DAYS.forEach(() => { const b = document.createElement("div"); b.className = "gb"; gbars.appendChild(b); });
+const gbEls = [...gbars.querySelectorAll(".gb")]; $("gdays").innerHTML = DAYS.map((d) => `<span>${d}</span>`).join(""); const gdEls = [...$("gdays").children];
+const tabs = [...document.querySelectorAll(".tab")]; let active = 0, auto = true, paused = false, progT = 0, lastTs = performance.now();
+const items = (t) => ($("items").innerHTML = t.items.map(([l, d], i) => `<div class="item">${ICONS[i]}<b>${l}</b><span>${d}</span></div>`).join(""));
+const chart = (t) => { gbEls.forEach((b, i) => { b.style.transitionDelay = i * 45 + "ms"; b.style.setProperty("--h", t.bars[i] + "%"); b.classList.toggle("hi", i === t.hi); }); gdEls.forEach((d, i) => d.classList.toggle("hi", i === t.hi)); $("guide").style.setProperty("--g", t.g + "%"); $("gtag").textContent = t.tag; $("gtitle").firstChild.textContent = t.title; };
+const slab = () => { const tb = tabs[active]; $("slab").style.width = tb.offsetWidth + "px"; $("slab").style.transform = `translateX(${tb.offsetLeft}px)`; };
+function go(i, user = false) {
+  if (user) auto = false; active = i; progT = 0;
+  tabs.forEach((t, k) => { t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i); t.querySelector(".prog i").style.transform = "scaleX(0)"; }); slab();
+  const fh = $("fh"), fp = $("fp"), t = TABS[i]; fh.classList.add("out"); fp.classList.add("out");
+  setTimeout(() => { fh.textContent = t.h; fp.textContent = t.p; items(t); fh.classList.remove("out"); fp.classList.remove("out"); }, REDUCED ? 0 : 380); chart(t);
+}
+tabs.forEach((t, i) => t.addEventListener("click", () => go(i, true)));
+$("tabs").addEventListener("mouseenter", () => (paused = true)); $("tabs").addEventListener("mouseleave", () => (paused = false));
+items(TABS[0]); chart(TABS[0]); requestAnimationFrame(slab); addEventListener("resize", slab); document.fonts && document.fonts.ready.then(slab);
+(function tick(ts) { const dt = (ts - lastTs) / 1000; lastTs = ts;
+  if (auto && !paused && !REDUCED) { progT += dt; const k = Math.min(1, progT / 4.2); tabs[active].querySelector(".prog i").style.transform = `scaleX(${k})`; if (k >= 1) go((active + 1) % TABS.length); }
+  requestAnimationFrame(tick); })(performance.now());
+const fimg = $("fimg"), glass = $("glass");
+if (!REDUCED) { fimg.addEventListener("pointermove", (e) => { const r = fimg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; glass.style.transform = `translate(${x * 24}px,${y * 24}px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`; });
+  fimg.addEventListener("pointerleave", () => (glass.style.transform = "")); }
+
+/* ============ reveals ============ */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .2 });
+document.querySelectorAll(".feat .rv").forEach((el, i) => { el.style.transitionDelay = i * 70 + "ms"; io.observe(el); });
+document.querySelectorAll("[data-rv]").forEach((el) => io.observe(el));
+/* ============ download: an air-gapped signature leaving as an animated, multi-frame QR ============ */
+(() => {
+  const cv = $("qrCv"); if (!cv) return; const x = cv.getContext("2d"), N = 33, FR = 27; let f = 0;
+  const finder = (cx, cy) => { for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { const on = i === 0 || j === 0 || i === 6 || j === 6 || (i > 1 && i < 5 && j > 1 && j < 5); x.fillStyle = on ? "#fff" : "#4c7fd0"; x.fillRect(cx + i, cy + j, 1, 1); } };
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  function draw() {
+    seed = 97 + f * 131; x.fillStyle = "#4c7fd0"; x.fillRect(0, 0, N, N);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (rnd() > .52) { x.fillStyle = "#fff"; x.fillRect(i, j, 1, 1); }
+    x.fillStyle = "#4c7fd0"; x.fillRect(0, 0, 8, 8); x.fillRect(N - 8, 0, 8, 8); x.fillRect(0, N - 8, 8, 8);
+    finder(0, 0); finder(N - 7, 0); finder(0, N - 7);
+    for (let i = 8; i < N - 8; i += 2) { x.fillStyle = "#fff"; x.fillRect(i, 6, 1, 1); x.fillRect(6, i, 1, 1); }
+    $("qrFrame").textContent = `frame ${f + 1} / ${FR}`;
+  }
+  draw(); if (!REDUCED) setInterval(() => { f = (f + 1) % FR; draw(); }, 260);
+})();
+/* ============ pricing: monthly / yearly ============ */
+document.querySelectorAll("#bill button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#bill button").forEach((o) => o.classList.toggle("on", o === b));
+  const k = b.dataset.b; document.querySelectorAll(".amt[data-m]").forEach((a) => { const sm = a.querySelector("small"); a.firstChild.textContent = a.dataset[k]; sm.textContent = sm.dataset[k]; });
+}));
+document.querySelectorAll("#proPlan .how button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#proPlan .how button").forEach((o) => { o.classList.toggle("on", o === b); o.setAttribute("aria-selected", o === b); });
+  $("proPlan").classList.toggle("holding", b.dataset.how === "hold");
+}));
+document.querySelectorAll(".dl .rv, .howsec .rv, .holdsec .rv, .price .rv").forEach((el, i) => { el.style.transitionDelay = (i % 6) * 60 + "ms"; io.observe(el); });
+
+})();
+</script>
+<script>
+/* download buttons follow the newest release: /download/latest.json is rewritten by the release upload */
+fetch("/download/latest.json", { cache: "no-cache" }).then((r) => r.ok && r.json()).then((L) => {
+  if (!L || !L.files) return;
+  document.querySelectorAll("[data-dl]").forEach((a) => { const u = a.dataset.dl === "sums" ? L.sums : L.files[a.dataset.dl]; if (u) a.href = u; });
+  document.querySelectorAll("[data-ver]").forEach((e) => (e.textContent = "v" + L.version));
+  document.querySelectorAll("[data-ver-plain]").forEach((e) => (e.textContent = L.version));
+  const c = document.querySelector("[data-shasum]"); if (c && L.files.dmg) c.textContent = "shasum -a 256 " + L.files.dmg.split("/").pop();
+}).catch(() => {});
+</script>
+<script>
+/* first-launch walkthroughs: play while on screen, pause when not; a still frame for reduced motion */
+(() => { const webm = !!document.createElement("video").canPlayType('video/webm; codecs="vp9"');
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target;
+    if (e.isIntersecting) { if (!v.src) v.src = "assets/howto-" + v.dataset.howto + (webm ? ".webm" : ".mp4") + "?v=2"; if (!still) v.play().catch(() => {}); } else v.pause(); }), { threshold: .35 });
+  document.querySelectorAll("video[data-howto]").forEach((v) => { if (still) v.controls = true; io.observe(v); });
+})();
+</script>
+<script>
+/* the token's contract address in the top bar, once the owner saves it in the studio */
+fetch("/api/token", { cache: "no-cache" }).then((r) => r.ok && r.json()).then((t) => {
+  if (!t || !t.live || !/^0x[0-9a-fA-F]{40}$/.test(t.ca || "")) return; // stays "Coming soon"
+  const chip = document.getElementById("caChip"); chip.classList.remove("soon");
+  document.getElementById("caShort").textContent = t.ca.slice(0, 6) + "…" + t.ca.slice(-4);
+  chip.title = (t.symbol ? "$" + t.symbol + " " : "") + t.ca;
+  const buy = document.getElementById("caBuy"); if (t.buy) buy.href = t.buy; else buy.remove();
+  const btn = document.getElementById("caCopy");
+  btn.onclick = () => navigator.clipboard?.writeText(t.ca).then(() => { btn.classList.add("ok"); btn.setAttribute("aria-label", "Copied"); setTimeout(() => { btn.classList.remove("ok"); btn.setAttribute("aria-label", "Copy the contract address"); }, 1600); });
+  document.body.classList.add("ca-live");
+}).catch(() => {});
+</script>
+<script src="/assets/support.js?v=4" defer></script>
+</body>
+</html>

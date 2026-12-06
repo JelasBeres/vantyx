@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Vantyx in your browser</title>
+<meta name="description" content="Run the real Vantyx vault code in your browser: make a seed, derive ML-DSA-65 keys, sign an action in fast or strict mode, check it against the live contract on Robinhood Chain.">
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#4c7fd0;--blue-d:#2f5fae;--blue-l:#eef3fc;--ink:#132a55;--mut:#5a6b8c;--line:#d9e3f4;--ok:#157347;--bad:#b42318;--mono:"DM Mono",ui-monospace,Menlo,monospace;--sans:Inter,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 var(--sans)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line)}
+header a{color:var(--ink);text-decoration:none;font-weight:500;display:flex;gap:8px;align-items:center}header img{width:24px;height:24px}
+header nav{display:flex;gap:18px;flex-wrap:wrap}header nav a{font-weight:400;color:var(--mut);display:inline}
+main{max-width:920px;margin:0 auto;padding:44px 20px 96px}
+h1{font:500 clamp(30px,5vw,44px)/1.1 var(--mono);letter-spacing:-.02em;margin:0 0 12px}
+h2{font:500 22px/1.2 var(--mono);margin:0 0 6px}
+.lede{color:var(--mut);max-width:640px;margin:0 0 28px}
+.step{border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 0 16px;background:#fff}
+.step.off{opacity:.45;pointer-events:none}
+.n{font:500 12px var(--mono);color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button,.btn{font:500 13px var(--sans);border:1px solid var(--blue);background:var(--blue);color:#fff;padding:9px 16px;border-radius:8px;cursor:pointer;text-decoration:none}
+button.sec{background:#fff;color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+label{display:block;font-size:12px;color:var(--mut);margin-top:10px}
+input,select{display:block;width:100%;margin-top:4px;font:14px var(--sans);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.words{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:0;margin:12px 0 0;list-style:none;counter-reset:w}
+.words li{counter-increment:w;font:13px var(--mono);background:var(--blue-l);border-radius:6px;padding:6px 8px}
+.words li::before{content:counter(w) " ";color:var(--mut);font-size:11px}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:6px 14px;font-size:13px;margin-top:12px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-family:var(--mono);word-break:break-all}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+.qrwrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-top:14px}
+canvas{width:260px;height:260px;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px}
+.note{font-size:13px;color:var(--mut)}
+.pill{font:11px var(--mono);background:var(--blue-l);color:var(--blue-d);padding:2px 8px;border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+td a{color:var(--blue-d);font-family:var(--mono)}
+@media(max-width:640px){.words{grid-template-columns:repeat(3,1fr)}.kv{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/assets/theme.css?v=1"><script src="/assets/theme.js?v=2"></script>
+</head>
+<body>
+<header><a href="../"><img src="../assets/mark-96.png" alt="">Vantyx</a><nav><a href="#chain">On chain</a><a href="../#download">Download</a><a href="../holders/">Source</a><a href="https://x.com/vantyxvault" rel="noopener">X</a></nav></header>
+<main>
+  <h1>Try the vault in your browser</h1>
+  <p class="lede">This page runs the same Rust code as the desktop app, compiled to WebAssembly. On chain, the contract checks a hash-based proof (Keccak-256, quantum-safe); the ML-DSA-65 signature proves which vault signed and is checked off chain. Nothing is sent anywhere: the seed and keys live only in this tab. It's a demo, so don't put real funds on a seed made here.</p>
+
+  <section class="step" id="s1">
+    <span class="n">1</span><h2>Make a vault</h2>
+    <p class="note">Generates 256 bits of randomness as 24 words, then derives ML-DSA-65, SLH-DSA-SHAKE-128s and ML-KEM-768 keys, a 2,048-link hash chain and 1,024 one-time Winternitz keys.</p>
+    <div class="row"><button id="mk" disabled>Loading the vault code…</button><span id="mkInfo" class="note"></span></div>
+    <ol class="words" id="words" hidden></ol>
+    <dl class="kv" id="gen" hidden></dl>
+  </section>
+
+  <section class="step off" id="s2">
+    <span class="n">2</span><h2>Sign an action</h2>
+    <div class="two">
+      <label>Mode<select id="mode"><option value="0">Fast: hash chain, commit and reveal (about 0.0003 ETH)</option><option value="1">Strict: Winternitz, verified fully on chain (about 0.0016 ETH)</option></select></label>
+      <label>Action<select id="kind"><option value="transfer">Send USDG</option><option value="set_allowance">Give an agent an allowance</option><option value="set_guardian">Set the guardian</option></select></label>
+    </div>
+    <div class="two">
+      <label>Address (recipient, agent or guardian; the default is an example)<input id="addr" value="0x9a3f00000000000000000000000000000000c21e" spellcheck="false"></label>
+      <label>Amount or daily cap (USDG)<input id="amt" value="25"></label>
+    </div>
+    <div class="row"><button id="sg">Sign</button><span id="sgInfo" class="note"></span></div>
+    <dl class="kv" id="sig" hidden></dl>
+    <div class="qrwrap" id="qrw" hidden><canvas id="qr" width="420" height="420"></canvas><div><p class="note">This is what the offline app shows. The companion scans every frame and puts the action on chain.</p><p class="note" id="qrInfo"></p><button class="sec" id="tamper" hidden>Change one bit and check again</button><p id="tamperOut"></p></div></div>
+  </section>
+
+  <section class="step off" id="s3">
+    <span class="n">3</span><h2>Compare with the live contract</h2>
+    <p class="note">Asks the Vantyx vault deployed on Robinhood Chain (chain 4663) to hash the same action for its own address and next nonce, and compares it with what your browser computed.</p>
+    <div class="row"><button id="cmp">Ask the contract</button><span id="cmpInfo" class="note"></span></div>
+    <dl class="kv" id="cmpOut" hidden></dl>
+  </section>
+
+  <section class="step" id="chain">
+    <span class="n">On chain</span><h2>The demo vault on Robinhood Chain</h2>
+    <p class="note">A real VantyxVault run by Vantyx Labs, with every function used once on mainnet. Values below are read live from the chain.</p>
+    <dl class="kv" id="live"><dt>Status</dt><dd>loading…</dd></dl>
+    <table id="txs"><thead><tr><th>What happened</th><th>Transaction</th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+<script src="../assets/qrcode.js"></script>
+<script type="module" src="try.js"></script>
+<script src="/assets/support.js?v=4" defer></script>
+</body>
+</html>

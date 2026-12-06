@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vantyx support inbox</title>
+<link rel="icon" href="../../favicon.ico">
+<style>
+:root{--blue:#4c7fd0;--ink:#132a55;--mut:#5a6b8c;--line:#d9e3f4;--bg:#f6f9fe}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+.login{max-width:340px;margin:18vh auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:14px Inter,sans-serif;color:var(--ink)}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:500 13px Inter,sans-serif;cursor:pointer}
+button.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.app{display:grid;grid-template-columns:320px 1fr;height:100vh}
+.list{border-right:1px solid var(--line);overflow:auto;background:#fff}
+.item{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}.item:hover,.item.on{background:#eef3fc}
+.item b{font-weight:500}.item .meta{font-size:12px;color:var(--mut)}.dot{display:inline-block;width:8px;height:8px;border-radius:9px;background:#d92d20;margin-right:6px}
+.pill{font-size:11px;padding:1px 7px;border-radius:9px;background:#eef3fc;color:#2f5fae}
+.pane{display:flex;flex-direction:column;height:100vh}.log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:70%;padding:8px 11px;border-radius:12px;background:#fff;border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+.m.user{align-self:flex-start}.m.team{align-self:flex-end;background:var(--blue);color:#fff;border:0}.m.ai{align-self:flex-end;background:#eef3fc}
+.m.system{align-self:center;background:none;border:0;color:var(--mut);font-size:12px}.m small{display:block;font-size:11px;opacity:.75}
+.reply{border-top:1px solid var(--line);padding:12px;display:flex;gap:8px;background:#fff}.reply textarea{height:60px;resize:vertical}
+.top{padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.err{color:#b42318;font-size:13px;min-height:1em}
+</style><link rel="stylesheet" href="/assets/theme.css?v=1"><script src="/assets/theme.js?v=2"></script>
+</head>
+<body>
+<form class="login" id="login"><h2 style="margin:0 0 12px;font-weight:500">Support inbox</h2><input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><p class="err" id="lerr"></p><button>Open inbox</button></form>
+<div class="app" id="app" hidden>
+  <div class="list" id="list"></div>
+  <div class="pane"><div class="top"><div id="title">Pick a conversation</div><div><button class="sec" id="refresh">Refresh</button> <button class="sec" id="close">Close chat</button></div></div>
+    <div class="log" id="log"></div>
+    <div class="reply"><textarea id="txt" placeholder="Reply as the Vantyx team"></textarea><button id="send">Send</button></div><p class="err" id="err" style="padding:0 12px"></p></div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let pw = "", cur = null;
+  try { pw = sessionStorage.getItem("vx.admin") || ""; } catch {}
+  const api = async (path, body) => {
+    const r = await fetch("/api/support/admin/" + path, { method: body ? "POST" : "GET", headers: { authorization: "Bearer " + pw, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+  };
+  const when = (t) => new Date(t).toLocaleString();
+  async function list() {
+    const items = await api("list");
+    $("list").innerHTML = items.map((c) => `<div class="item ${c.id === cur ? "on" : ""}" data-id="${c.id}"><b>${c.unread ? '<span class="dot"></span>' : ""}${c.email ? c.email.replace(/</g, "&lt;") : "Visitor " + c.id.slice(0, 6)}</b> <span class="pill">${c.status === "human" ? "needs a person" : c.status}</span><div class="meta">${when(c.updated)} · ${c.count} messages</div><div class="meta">${(c.last || "").replace(/</g, "&lt;")}</div></div>`).join("") || '<p style="padding:12px;color:#5a6b8c">No conversations yet.</p>';
+    document.querySelectorAll(".item").forEach((n) => (n.onclick = () => open(n.dataset.id)));
+  }
+  const who = { ai: "Assistant", team: "You (team)", user: "Visitor", system: "" };
+  async function open(id) {
+    cur = id; const c = await api("c/" + id);
+    $("title").textContent = (c.email || "Visitor " + id.slice(0, 6)) + " · " + c.status;
+    $("log").innerHTML = ""; for (const m of c.messages) { const d = document.createElement("div"); d.className = "m " + m.from; if (who[m.from]) { const s = document.createElement("small"); s.textContent = who[m.from] + " · " + when(m.at); d.appendChild(s); } d.appendChild(document.createTextNode(m.text)); $("log").appendChild(d); }
+    $("log").scrollTop = 1e9; list();
+  }
+  async function enter() { try { await list(); $("login").hidden = true; $("app").hidden = false; try { sessionStorage.setItem("vx.admin", pw); } catch {} setInterval(() => { list(); if (cur) open(cur); }, 15000); } catch (e) { $("lerr").textContent = "Wrong password or the service is down."; } }
+  $("login").onsubmit = (e) => { e.preventDefault(); pw = $("pw").value; enter(); };
+  $("send").onclick = async () => { if (!cur) return; $("err").textContent = ""; try { await api("c/" + cur + "/reply", { text: $("txt").value }); $("txt").value = ""; open(cur); } catch (e) { $("err").textContent = e.message; } };
+  $("close").onclick = async () => { if (cur) { await api("c/" + cur + "/close", {}); open(cur); } };
+  $("refresh").onclick = () => { list(); if (cur) open(cur); };
+  if (pw) enter();
+})();
+</script>
+</body>
+</html>

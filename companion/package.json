@@ -1,0 +1,52 @@
+{
+  "name": "vantyx-cli",
+  "version": "0.2.0",
+  "description": "Vantyx on the command line: relayer, agents, guardian and dashboard for an offline post-quantum vault on Robinhood Chain",
+  "type": "module",
+  "bin": {
+    "vantyx": "bin/vantyx.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "abi",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "homepage": "https://vantyxvault.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vantyxvault/vantyx.git",
+    "directory": "companion"
+  },
+  "keywords": [
+    "vantyx",
+    "post-quantum",
+    "vault",
+    "robinhood-chain",
+    "usdg",
+    "x402",
+    "guardian"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "abi": "node scripts/abi.mjs",
+    "start": "node src/server.mjs",
+    "e2e": "node test/e2e.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@noble/post-quantum": "^0.7.1",
+    "ethers": "6.13.4",
+    "viem": "^2.58.10"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
+  }
+}

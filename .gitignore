@@ -1,0 +1,12 @@
+node_modules/
+target/
+out/
+cache/
+data/
+dist/
+app/src-tauri/gen/
+.DS_Store
+*.vantyx.json
+.env
+wasm/target/
+konten-x/

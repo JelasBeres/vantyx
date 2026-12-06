@@ -1,0 +1,15 @@
+/* Light and dark mode for the inner pages (try, subscribe, privacy, terms, admin). The home page carries its own. */
+button.tt{display:inline-grid;place-items:center;width:32px;height:32px;margin:0 0 0 14px;padding:0;border:1px solid var(--line,#d9e3f4);border-radius:8px;background:transparent;color:inherit;cursor:pointer;vertical-align:middle}
+button.tt:hover{border-color:var(--blue,#4c7fd0)}
+button.tt svg{width:16px;height:16px}
+button.tt .sun,[data-theme=dark] button.tt .moon{display:none}[data-theme=dark] button.tt .sun{display:block}
+button.tt.float{position:fixed;top:16px;right:16px;z-index:50;background:#fff}
+[data-theme=dark]{--ink:#e6edfb;--mut:#9aa9c6;--line:#24365c;--blue-l:#15264a;--blue-d:#9cc0f5;--bg:#0b1529;--ok:#4ade80;--bad:#f87171}
+[data-theme=dark] body{background:#08101f;color:var(--ink)}
+[data-theme=dark] button.tt.float{background:#0f1c36}
+[data-theme=dark] .step,[data-theme=dark] .card,[data-theme=dark] .box,[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea,[data-theme=dark] button.sec{background:#0f1c36;color:var(--ink)}
+[data-theme=dark] button.sec{color:#9cc0f5}
+[data-theme=dark] main p,[data-theme=dark] main li{color:#c3cfe6}
+[data-theme=dark] a{color:#9cc0f5}
+[data-theme=dark] header a,[data-theme=dark] .btn{color:inherit}[data-theme=dark] .btn{color:#fff}
+[data-theme=dark] code,[data-theme=dark] pre{background:#0f1c36;color:var(--ink)}

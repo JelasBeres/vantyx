@@ -1,0 +1,201 @@
+# Smoke test of the published desktop builds on real Windows and Linux machines.
+# Downloads the release files exactly as a user would, installs them, opens the app, checks that it is still running
+# with its window up after 30 seconds, and keeps a screenshot of the screen as an artifact.
+# Runs after every release, and by hand from the Actions tab (pick any tag).
+name: smoke test downloads
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to test (empty = latest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: linux (${{ matrix.pkg }})
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: [deb, AppImage]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Download the release file
+        run: |
+          mkdir dl && cd dl
+          gh release download ${TAG:+"$TAG"} -R "$GITHUB_REPOSITORY" -p "*.${{ matrix.pkg }}" -p SHA256SUMS
+          ls -la
+          grep -E "\.${{ matrix.pkg }}$" SHA256SUMS | sha256sum -c -
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb x11-utils x11-apps imagemagick fluxbox dbus-x11 libfuse2 libegl1 libgl1 libgles2 >/dev/null
+          if [ "${{ matrix.pkg }}" = "deb" ]; then
+            sudo apt-get install -y ./dl/*.deb
+            echo "APP=$(dpkg -L vantyx-vault | grep '/bin/' | head -1)" >> "$GITHUB_ENV"
+          else
+            chmod +x dl/*.AppImage
+            echo "APP=$(ls "$PWD"/dl/*.AppImage)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Open the app and check it stays up
+        run: |
+          Xvfb :99 -screen 0 1440x900x24 >/dev/null 2>&1 &
+          export DISPLAY=:99; sleep 2
+          fluxbox >/dev/null 2>&1 & sleep 2
+          # a desktop session always has a D-Bus session bus; without one, GTK waits ~30 s for it before showing the window
+          dbus-run-session -- "$APP" > app.log 2>&1 &
+          PID=$!
+          sleep 30
+          if ! kill -0 "$PID" 2>/dev/null; then echo "::error::the app exited within 30 s"; cat app.log; exit 1; fi
+          xwd -root -silent | convert xwd:- screen.png || true
+          echo "screenshot brightness (0 = black): $(convert screen.png -colorspace Gray -format '%[fx:mean]' info: 2>/dev/null)"
+          # the window must exist AND be on screen (mapped), not just created
+          SHOWN=""
+          for id in $(xwininfo -root -tree | grep -i '"Vantyx Vault"' | awk '{print $1}'); do
+            st=$(xwininfo -id "$id" | grep "Map State" | awk '{print $3}'); echo "window $id map state: $st"
+            [ "$st" = "IsViewable" ] && SHOWN=$id
+          done
+          echo "--- processes"; ps -eo pid,stat,rss,cmd | grep -iE "vantyx|WebKit" | grep -v grep || true
+          echo "--- app log"; tail -30 app.log
+          if [ -z "$SHOWN" ]; then echo "::error::no visible Vantyx Vault window"; exit 1; fi
+          echo "OK: Vantyx Vault is running with its window open"
+          kill "$PID" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-linux-${{ matrix.pkg }}
+          path: |
+            screen.png
+            app.log
+          if-no-files-found: ignore
+
+  # the .rpm on Fedora, where it belongs: dnf pulls Fedora's own WebKitGTK, like on a user's machine
+  linux-rpm:
+    name: linux (rpm, fedora)
+    runs-on: ubuntu-22.04
+    container: fedora:41
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Download the release file
+        run: |
+          dnf install -y -q gh >/dev/null
+          mkdir dl && cd dl
+          gh release download ${TAG:+"$TAG"} -R "$GITHUB_REPOSITORY" -p "*.rpm" -p SHA256SUMS
+          ls -la
+          grep -E "\.rpm$" SHA256SUMS | sha256sum -c -
+
+      - name: Install
+        run: |
+          dnf install -y -q xorg-x11-server-Xvfb xwininfo xwd ImageMagick fluxbox dbus-daemon dbus-tools procps-ng mesa-dri-drivers >/dev/null
+          dnf install -y ./dl/*.rpm
+          echo "APP=$(rpm -ql $(rpm -qp --qf '%{NAME}' dl/*.rpm) | grep '/bin/' | head -1)" >> "$GITHUB_ENV"
+          rpm -q webkit2gtk4.1 || true
+
+      - name: Open the app and check it stays up
+        run: |
+          Xvfb :99 -screen 0 1440x900x24 >/dev/null 2>&1 & sleep 2
+          export DISPLAY=:99; sleep 1
+          fluxbox >/dev/null 2>&1 & sleep 2
+          dbus-run-session -- "$APP" > app.log 2>&1 &
+          PID=$!
+          sleep 30
+          if ! kill -0 "$PID" 2>/dev/null; then echo "::error::the app exited within 30 s"; cat app.log; exit 1; fi
+          xwd -root -silent | magick xwd:- screen.png || true
+          echo "screenshot brightness (0 = black): $(magick screen.png -colorspace Gray -format '%[fx:mean]' info: 2>/dev/null)"
+          SHOWN=""
+          for id in $(xwininfo -root -tree | grep -i '"Vantyx Vault"' | awk '{print $1}'); do
+            st=$(xwininfo -id "$id" | grep "Map State" | awk '{print $3}'); echo "window $id map state: $st"
+            [ "$st" = "IsViewable" ] && SHOWN=$id
+          done
+          echo "--- processes"; ps -eo pid,stat,rss,cmd | grep -iE "vantyx|WebKit" | grep -v grep || true
+          echo "--- app log"; tail -30 app.log
+          if [ -z "$SHOWN" ]; then echo "::error::no visible Vantyx Vault window"; exit 1; fi
+          echo "OK: Vantyx Vault is running with its window open"
+          kill "$PID" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-linux-rpm
+          path: |
+            screen.png
+            app.log
+          if-no-files-found: ignore
+
+  windows:
+    name: windows (${{ matrix.pkg }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: [msi, exe]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Download the release file
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dl | Out-Null; Set-Location dl
+          $pat = if ("${{ matrix.pkg }}" -eq "exe") { "*-setup.exe" } else { "*.msi" }
+          if ($env:TAG) { gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p $pat -p SHA256SUMS }
+          else { gh release download -R $env:GITHUB_REPOSITORY -p $pat -p SHA256SUMS }
+          Get-ChildItem
+          $f = Get-ChildItem -Filter $pat | Select-Object -First 1
+          $want = (Select-String -Path SHA256SUMS -Pattern ([regex]::Escape($f.Name)) | Select-Object -First 1).Line.Split(" ")[0]
+          $got = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+          if ($want -ne $got) { throw "checksum mismatch for $($f.Name)" }
+          "checksum ok: $($f.Name)"
+
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $f = Get-ChildItem dl -File | Where-Object { $_.Extension -in ".msi", ".exe" } | Select-Object -First 1
+          if ($f.Extension -eq ".msi") { $p = Start-Process msiexec.exe -ArgumentList "/i `"$($f.FullName)`" /qn /norestart" -Wait -PassThru }
+          else { $p = Start-Process $f.FullName -ArgumentList "/S" -Wait -PassThru }
+          "installer exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "installer failed" }
+          $app = Get-ChildItem "$env:ProgramFiles", "$env:LOCALAPPDATA" -Recurse -Filter "*.exe" -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "Vantyx" -and $_.Name -notmatch "uninstall" } | Select-Object -First 1
+          if (-not $app) { throw "installed app not found" }
+          "installed: $($app.FullName)"
+          "APP=$($app.FullName)" >> $env:GITHUB_ENV
+
+      - name: Open the app and check it stays up
+        shell: pwsh
+        run: |
+          $p = Start-Process $env:APP -PassThru
+          Start-Sleep -Seconds 30
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\screen.png")
+          $p.Refresh()
+          if ($p.HasExited) { throw "the app exited within 30 s (code $($p.ExitCode))" }
+          $title = (Get-Process -Id $p.Id).MainWindowTitle
+          "window title: '$title'"
+          if ($title -notmatch "Vantyx") { throw "no Vantyx Vault window" }
+          "OK: Vantyx Vault is running with its window open"
+          Stop-Process -Id $p.Id -Force
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-windows-${{ matrix.pkg }}
+          path: screen.png
+          if-no-files-found: ignore

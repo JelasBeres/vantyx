@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantyx Vault</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="offline" class="offline-pill" title="This app has no network permission. Signed actions leave only as QR codes you show.">Offline · no network access</div>
+
+<!-- ============ first run ============ -->
+<section id="v-welcome" class="screen split">
+  <aside class="art" style="--art:url(art/welcome.png)" role="img" aria-label="A Roman emperor waving to his legions, in Vantyx blue"></aside>
+  <div class="pane center">
+  <img src="mark.png" alt="" class="mark-big">
+  <h1>Vantyx Vault</h1>
+  <p class="lede">Your keys are made and kept on this computer. They never go online. You approve actions here and hand them over as QR codes.</p>
+  <div class="row">
+    <button class="btn primary" data-go="create">Create a new vault</button>
+    <button class="btn" data-go="restore">Restore from backup</button>
+  </div>
+</div>
+</section>
+
+<section id="v-create" class="screen split" hidden>
+  <aside class="art" style="--art:url(art/tablet.png)" role="img" aria-label="A stone tablet carved with words"></aside>
+  <div class="pane narrow">
+  <button class="back" data-go="welcome">Back</button>
+  <h2>Write down these 24 words</h2>
+  <p class="muted">On paper, in order. Anyone with these words controls the vault; without them, and without this computer, nobody can recover it. Don't photograph them or type them anywhere else.</p>
+  <ol id="words" class="words"></ol>
+  <div class="row end"><button class="btn primary" id="toConfirm">I wrote them down</button></div>
+</div>
+</section>
+
+<section id="v-confirm" class="screen split" hidden>
+  <aside class="art" style="--art:url(art/tablet.png)" role="img" aria-label="A stone tablet carved with words"></aside>
+  <div class="pane narrow">
+  <button class="back" data-go="create" data-keep="1">Back to the words</button>
+  <h2>Check three words</h2>
+  <p class="muted">Type them from your paper.</p>
+  <div id="checks" class="checks"></div>
+  <p class="error" id="checkErr"></p>
+  <div class="row end"><button class="btn primary" id="checkBtn">Continue</button></div>
+</div>
+</section>
+
+<section id="v-restore" class="screen split" hidden>
+  <aside class="art" style="--art:url(art/keys-tall.png)" role="img" aria-label="Two old keys on stone"></aside>
+  <div class="pane narrow">
+  <button class="back" data-go="welcome">Back</button>
+  <h2>Restore a vault</h2>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-rtab="words" role="tab">24 words</button>
+    <button class="tab" data-rtab="shares" role="tab">Two backup shares</button>
+  </div>
+  <div data-rpane="words">
+    <label>Seed words<textarea id="rWords" rows="4" spellcheck="false" autocomplete="off" placeholder="word1 word2 … word24"></textarea></label>
+  </div>
+  <div data-rpane="shares" hidden>
+    <label>First share (starts with its number)<textarea id="rS1" rows="3" spellcheck="false" autocomplete="off"></textarea></label>
+    <label>Second share<textarea id="rS2" rows="3" spellcheck="false" autocomplete="off"></textarea></label>
+  </div>
+  <p class="error" id="restoreErr"></p>
+  <div class="row end"><button class="btn primary" id="restoreBtn">Continue</button></div>
+</div>
+</section>
+
+<section id="v-setup" class="screen split" hidden>
+  <aside class="art" style="--art:url(art/gate-tall.png)" role="img" aria-label="A Roman gate at night"></aside>
+  <div class="pane narrow">
+  <button class="back" data-go="welcome">Start over</button>
+  <h2>Protect this vault</h2>
+  <p class="plan-note" id="restoredFp" hidden></p>
+  <label>Name<input id="sLabel" value="My vault" maxlength="40"></label>
+  <label>Password<input id="sPw" type="password" autocomplete="new-password" placeholder="at least 10 characters"></label>
+  <label>Password again<input id="sPw2" type="password" autocomplete="new-password"></label>
+  <details class="duress">
+    <summary>Add a duress password (optional)</summary>
+    <p class="muted">A second password that opens a separate decoy vault with its own keys. If someone forces you to unlock, give them this one. Nothing in the file shows that a decoy exists.</p>
+    <label>Duress password<input id="sDuress" type="password" autocomplete="off" placeholder="at least 10 characters, not your real password"></label>
+  </details>
+  <fieldset class="modes">
+    <legend>How the chain checks your approvals</legend>
+    <label class="mode"><input type="radio" name="mode" value="0" checked><span><b>Fast</b>Hash chain with commit and reveal. Two transactions per action, about 0.0003 ETH on Robinhood Chain today. 2,048 actions before a key rotation.</span></label>
+    <label class="mode"><input type="radio" name="mode" value="1"><span><b>Strict</b>A one-time hash-based signature the contract checks in full, in one transaction. About 0.0016 ETH per action on Robinhood Chain today, because the signature is large. 1,024 actions before a rotation.</span></label>
+    <p class="muted small">Both are quantum-safe, and you can switch later.</p>
+  </fieldset>
+  <p class="error" id="setupErr"></p>
+  <div class="row end"><button class="btn primary" id="setupBtn">Create the vault</button></div>
+</div>
+</section>
+
+<section id="v-unlock" class="screen split" hidden>
+  <aside class="art" style="--art:url(art/unlock.png)" role="img" aria-label="A legionary standing guard at the vault door"></aside>
+  <div class="pane center">
+  <img src="mark.png" alt="" class="mark-big">
+  <h1>Vantyx Vault</h1>
+  <form id="unlockForm" class="unlock">
+    <input id="uPw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+    <button class="btn primary">Unlock</button>
+  </form>
+  <p class="error" id="unlockErr"></p>
+</div>
+</section>
+
+<!-- ============ unlocked ============ -->
+<div id="v-app" class="app" hidden>
+  <nav class="side">
+    <div class="brand"><img src="mark.png" alt=""><span>Vantyx</span></div>
+    <button class="nav on" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3Z"/><path d="M9.5 20v-6h5v6"/></svg>Overview</button>
+    <button class="nav" data-page="send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Send</button>
+    <button class="nav" data-page="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M12.5 15.2c1-.5 2.2-.7 4-.7 2.4 0 4.4 1.5 5 4.5"/></svg>Agents</button>
+    <button class="nav" data-page="guardian"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6Z"/></svg>Guardian</button>
+    <button class="nav" data-page="sync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5M4 13a8 8 0 0 0 14 4.5"/><path d="M6 3v4h4M18 21v-4h-4"/></svg>Sync</button>
+    <button class="nav" data-page="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="5" rx="1"/><rect x="4" y="14" width="16" height="5" rx="1"/><path d="M8 7.5h.01M8 16.5h.01"/></svg>Backup</button>
+    <button class="nav" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Settings</button>
+    <div class="side-art" aria-hidden="true"></div>
+    <button class="btn lock" id="lockBtn">Lock</button>
+  </nav>
+
+  <main>
+    <section data-p="home">
+      <div class="banner" style="--art:url(art/b-vault.png)" aria-hidden="true"></div>
+      <h2 id="hLabel">My vault</h2>
+      <p class="plan-note" id="pendingNote" hidden></p>
+      <div class="grid">
+        <div class="card"><span class="k">Identity fingerprint (ML-DSA-65)</span><span class="v mono" id="hFp">—</span><span class="small muted">The companion shows the same one for this vault.</span></div>
+        <div class="card"><span class="k">Contract on Robinhood Chain</span><span class="v mono small" id="hVault">not deployed yet</span></div>
+        <div class="card"><span class="k">Mode</span><span class="v" id="hMode">Fast</span></div>
+        <div class="card"><span class="k">Actions signed</span><span class="v" id="hNonce">0</span></div>
+        <div class="card"><span class="k">Approvals left before rotation</span><span class="v" id="hLeft">—</span></div>
+      </div>
+      <div id="deployBox" class="panel">
+        <h3>Put this vault on chain</h3>
+        <ol class="steps">
+          <li>Optional: enter the guardian the companion shows and a cold address you control. They are signed into the deploy QR, so nobody can change them on the way.</li>
+          <li>Open Vantyx Companion on your online computer, choose Deploy, and show it the QR. It plays in a loop until the companion has every frame.</li>
+          <li>Type the contract address the companion gives you here.</li>
+        </ol>
+        <div class="two">
+          <label>Guardian (optional)<input id="dGuard" placeholder="0x… (from the companion)" spellcheck="false"></label>
+          <label>Evacuate to (optional)<input id="dCold" placeholder="0x… a cold address you control" spellcheck="false"></label>
+        </div>
+        <div class="row"><button class="btn" id="showGenesis">Show deploy QR</button></div>
+        <label>Contract address<input id="contractIn" placeholder="0x…" spellcheck="false"></label>
+        <div class="row end"><button class="btn primary" id="contractBtn">Save address</button></div>
+      </div>
+    </section>
+
+    <section data-p="send" hidden>
+      <div class="banner" style="--art:url(art/b-chain.png)" aria-hidden="true"></div>
+      <h2>Send USDG</h2>
+      <label>To<input id="tTo" placeholder="0x…" spellcheck="false"></label>
+      <label>Amount (USDG)<input id="tAmt" inputmode="decimal" placeholder="0.00"></label>
+      <div class="row end"><button class="btn primary" data-review="transfer">Review</button></div>
+    </section>
+
+    <section data-p="agents" hidden>
+      <div class="banner" style="--art:url(art/b-legion.png)" aria-hidden="true"></div>
+      <h2>Give an agent an allowance</h2>
+      <p class="muted">An agent runs online with its own key. It can spend only what you allow here, and the contract enforces the limits.</p>
+      <p class="plan-note">Agents run online with Guardian Pro: a plan, or free while this vault holds the Vantyx token minimum. Signing an allowance here is free; the agent itself runs in the companion and needs Pro. <span>vantyxvault.com/#pricing</span></p>
+      <label>Agent address<input id="aAgent" placeholder="0x… (from the companion)" spellcheck="false"></label>
+      <div class="two">
+        <label>Per day (USDG)<input id="aDaily" inputmode="decimal" placeholder="50"></label>
+        <label>In total (USDG)<input id="aTotal" inputmode="decimal" placeholder="500"></label>
+      </div>
+      <div class="two">
+        <label>Valid for (days)<input id="aDays" inputmode="numeric" value="30"></label>
+        <label>Only to (optional)<input id="aTo" placeholder="any recipient" spellcheck="false"></label>
+      </div>
+      <div class="row end"><button class="btn" data-review="revoke">Revoke this agent</button><button class="btn primary" data-review="allowance">Review</button></div>
+    </section>
+
+    <section data-p="guardian" hidden>
+      <div class="banner" style="--art:url(art/b-tower.png)" aria-hidden="true"></div>
+      <h2>Guardian</h2>
+      <p class="muted">The guardian watches the vault around the clock. If something looks wrong it can do one thing: move everything to the address you fix here, and cancel every agent. It can never choose where funds go.</p>
+      <label>Guardian address<input id="gAddr" placeholder="0x… (from the companion)" spellcheck="false"></label>
+      <label>Evacuate to (a cold address you control)<input id="gTo" placeholder="0x…" spellcheck="false"></label>
+      <div class="row end"><button class="btn primary" data-review="guardian">Review</button></div>
+    </section>
+
+    <section data-p="sync" hidden>
+      <div class="banner" style="--art:url(art/b-airgap.png)" aria-hidden="true"></div>
+      <h2>Sync with the chain</h2>
+      <p class="muted">After restoring, after a rotation or mode switch, or when the companion says the counters differ, scan the status QR it shows. The companion encrypts it to this vault's ML-KEM-768 key, so only this vault can read it. Counters only move forward.</p>
+      <div class="scan">
+        <video id="cam" playsinline muted></video>
+        <canvas id="camCv" hidden></canvas>
+        <div class="scanbar"><span id="scanProg">Camera off</span><button class="btn" id="camBtn">Start camera</button></div>
+      </div>
+      <details><summary>Paste frames instead</summary><textarea id="frIn" rows="4" spellcheck="false" placeholder="VX1/1/…"></textarea><div class="row end"><button class="btn" id="frBtn">Apply</button></div></details>
+      <p class="error" id="syncErr"></p><p class="ok" id="syncOk"></p>
+    </section>
+
+    <section data-p="backup" hidden>
+      <div class="banner" style="--art:url(art/b-keys.png)" aria-hidden="true"></div>
+      <h2>Backup</h2>
+      <div class="panel">
+        <h3>Split into 3 shares</h3>
+        <p class="muted">Any two shares restore the vault, and one alone reveals nothing. Keep them in three different places.</p>
+        <label>Password<input id="bPw" type="password" autocomplete="current-password"></label>
+        <div class="row"><button class="btn" id="sharesBtn">Make shares</button><button class="btn" id="wordsBtn">Show the 24 words</button><button class="btn" id="hideBackup">Hide</button></div>
+        <div id="backupOut"></div>
+        <p class="error" id="backupErr"></p>
+      </div>
+    </section>
+
+    <section data-p="settings" hidden>
+      <div class="banner" style="--art:url(art/b-gate.png)" aria-hidden="true"></div>
+      <h2>Settings</h2>
+      <div class="panel">
+        <h3>Verification mode</h3>
+        <p class="muted" id="modeNow"></p>
+        <div class="row"><button class="btn" data-review="mode">Switch mode</button></div>
+      </div>
+      <div class="panel">
+        <h3>Relayer</h3>
+        <p class="muted">Fast mode needs an approved relayer to post commitments. The companion's relayer is approved at deployment; add another here.</p>
+        <label>Relayer address<input id="rAddr" placeholder="0x…" spellcheck="false"></label>
+        <div class="row"><button class="btn" data-review="relayer-add">Approve</button><button class="btn" data-review="relayer-remove">Remove</button></div>
+      </div>
+      <div class="panel">
+        <h3>Rotate keys</h3>
+        <p class="muted">Starts a fresh hash chain and fresh one-time keys from the same seed, without moving funds. Signed with ML-DSA-65 and with SLH-DSA-128s, the conservative hash-based signature. Do it when fewer than 50 approvals are left. After the companion confirms it, scan its status QR in Sync.</p>
+        <div class="row"><button class="btn" id="rotateBtn">Sign a rotation</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- review / QR dialog -->
+<dialog id="dlg">
+  <div class="dlg">
+    <h3 id="dTitle">Review</h3>
+    <p id="dText" class="big"></p>
+    <p class="muted small" id="dNote"></p>
+    <div id="qrBox" class="qr" hidden><canvas id="qr" width="420" height="420"></canvas><div class="qrbar"><span id="qrInfo"></span><span><button class="btn" id="copyFrames">Copy frames</button> <button class="btn" id="saveFrames">Save to file</button></span></div></div>
+    <p class="error" id="dErr"></p>
+    <div class="row end"><button class="btn" id="dClose">Cancel</button><button class="btn primary" id="dOk">Sign</button></div>
+  </div>
+</dialog>
+
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+# Builds Vantyx Vault for every desktop platform and attaches the installers to a draft GitHub release.
+# Push a tag like v0.1.0 to run it.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest      # Apple Silicon and Intel in one universal app
+            args: --target universal-apple-darwin
+          - platform: ubuntu-22.04      # .deb, .rpm and .AppImage
+            args: ""
+          - platform: windows-latest    # .msi and .exe (NSIS)
+            args: ""
+    runs-on: ${{ matrix.platform }}
+    env:
+      HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Linux build dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: App dependencies
+        working-directory: app
+        run: npm ci
+      # Code signing is optional: it only runs when the Apple secrets are set in the repository.
+      - name: Apple signing secrets
+        if: matrix.platform == 'macos-latest' && env.HAS_APPLE_CERT == 'true'
+        run: |
+          {
+            echo "APPLE_CERTIFICATE=${{ secrets.APPLE_CERTIFICATE }}"
+            echo "APPLE_CERTIFICATE_PASSWORD=${{ secrets.APPLE_CERTIFICATE_PASSWORD }}"
+            echo "APPLE_SIGNING_IDENTITY=${{ secrets.APPLE_SIGNING_IDENTITY }}"
+            echo "APPLE_ID=${{ secrets.APPLE_ID }}"
+            echo "APPLE_PASSWORD=${{ secrets.APPLE_PASSWORD }}"
+            echo "APPLE_TEAM_ID=${{ secrets.APPLE_TEAM_ID }}"
+          } >> "$GITHUB_ENV"
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_name }}
+          releaseName: Vantyx Vault ${{ github.ref_name }}
+          releaseBody: |
+            Offline post-quantum vault. Verify the SHA-256 of your download against SHA256SUMS before installing.
+          releaseDraft: true
+          args: ${{ matrix.args }}
+
+  checksums:
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: SHA256SUMS for every installer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir dl && cd dl
+          gh release download "${{ github.ref_name }}" -R "${{ github.repository }}"
+          sha256sum * > SHA256SUMS
+          gh release upload "${{ github.ref_name }}" SHA256SUMS -R "${{ github.repository }}" --clobber

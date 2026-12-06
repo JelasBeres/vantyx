@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay for Vantyx with USDG</title>
+<meta name="description" content="Pay for Vantyx Guardian Pro or Team in USDG on Robinhood Chain. Payments go straight to a fixed treasury through a verified contract with no admin.">
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#4c7fd0;--blue-d:#2f5fae;--blue-l:#eef3fc;--ink:#132a55;--mut:#5a6b8c;--line:#d9e3f4;--ok:#157347;--bad:#b42318;--mono:"DM Mono",ui-monospace,Menlo,monospace;--sans:Inter,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 var(--sans)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line)}
+header a{color:var(--ink);text-decoration:none;font-weight:500;display:flex;gap:8px;align-items:center}header img{width:24px;height:24px}
+header nav{display:flex;gap:18px;flex-wrap:wrap}header nav a{font-weight:400;color:var(--mut);display:inline}
+main{max-width:720px;margin:0 auto;padding:44px 20px 96px}
+h1{font:500 clamp(28px,5vw,40px)/1.1 var(--mono);letter-spacing:-.02em;margin:0 0 12px}
+.lede{color:var(--mut);margin:0 0 26px}
+.box{border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 0 16px}
+label{display:block;font-size:12px;color:var(--mut);margin-top:12px}
+input,select{display:block;width:100%;margin-top:4px;font:14px var(--sans);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:#fff}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.total b{font:500 30px var(--mono);letter-spacing:-.03em}
+button{font:500 14px var(--sans);border:1px solid var(--blue);background:var(--blue);color:#fff;padding:11px 18px;border-radius:8px;cursor:pointer}
+button.sec{background:#fff;color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.msg{font-size:14px;margin-top:12px;min-height:1.4em}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:13px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-family:var(--mono);word-break:break-all}.kv a{color:var(--blue-d)}
+.soon{font-size:13px;color:var(--mut);background:var(--blue-l);border-radius:8px;padding:10px 12px;margin-top:14px}
+@media(max-width:600px){.three{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/assets/theme.css?v=1"><script src="/assets/theme.js?v=2"></script>
+</head>
+<body>
+<header><a href="../"><img src="../assets/mark-96.png" alt="">Vantyx</a><nav><a href="../#pricing">Pricing</a><a href="../try/">Try it</a><a href="../holders/">Source</a><a href="https://x.com/vantyxvault" rel="noopener">X</a></nav></header>
+<main>
+  <h1>Pay with USDG</h1>
+  <p class="lede">The plan is attached to your vault's contract address, so it works from any device. You pay from any wallet on Robinhood Chain; the vault's own keys are never involved.</p>
+
+  <section class="box">
+    <label>Your vault contract address<input id="vault" placeholder="0x… (shown in the Vantyx Vault app)" spellcheck="false" autocomplete="off"></label>
+    <div class="three">
+      <label>Plan<select id="plan"><option value="1">Guardian Pro</option><option value="2">Team</option></select></label>
+      <label>Billing<select id="yearly"><option value="0">Monthly</option><option value="1">Yearly (2 months free)</option></select></label>
+      <label>How many<select id="periods"><option>1</option><option>2</option><option>3</option><option>6</option><option>12</option></select></label>
+    </div>
+    <div class="total"><span>Total</span><b id="total">19 USDG</b></div>
+    <p class="msg" id="current"></p>
+    <div class="row"><button id="pay">Connect wallet and pay</button><button class="sec" id="check">Check this vault's plan</button></div>
+    <p class="msg" id="msg" role="status"></p>
+    <p class="soon">Visa, Mastercard and other payment methods: soon.</p>
+  </section>
+
+  <section class="box">
+    <h2 style="font:500 18px var(--mono);margin:0 0 8px">After you pay</h2>
+    <ol style="margin:0;padding-left:20px;color:var(--mut);font-size:14px">
+      <li>In the Vantyx Vault app, open Guardian and set the guardian to <code id="hg" style="font-family:var(--mono);color:var(--ink);word-break:break-all">loading…</code>, and the evacuation address to a cold wallet you control.</li>
+      <li>Set your rules below with the wallet that paid, or with your vault’s cold address if you hold the token. Only those can change them.</li>
+      <li>Agents: run <code style="font-family:var(--mono);color:var(--ink)">npx vantyx-cli agent new &lt;vault&gt; x402</code>; they work while the plan is active.</li>
+    </ol>
+    <div class="three" style="margin-top:6px">
+      <label>Evacuate if one outflow is above (USDG)<input id="rSingle" placeholder="1000"></label>
+      <label>…or 24 h outflow is above (USDG)<input id="rDaily" placeholder="2500"></label>
+      <label>&nbsp;<button class="sec" id="rSave" style="width:100%">Sign and save rules</button></label>
+    </div>
+    <p class="msg" id="rMsg" role="status"></p>
+  </section>
+
+  <section class="box">
+    <dl class="kv">
+      <dt>Payment contract</dt><dd><a id="planLink" target="_blank" rel="noopener"></a> (verified on <a id="srcLink" target="_blank" rel="noopener">Sourcify</a>, no admin)</dd>
+      <dt>Paid to</dt><dd id="treasury"></dd>
+      <dt>Network</dt><dd>Robinhood Chain (chain id 4663), token USDG</dd>
+      <dt>How it works</dt><dd style="font-family:var(--sans);word-break:normal">Your wallet signs two transactions: one lets the contract take exactly this amount of USDG, the other pays and extends the plan. Paying again before the plan ends adds to the time left.</dd>
+    </dl>
+  </section>
+</main>
+<script src="pay.js"></script>
+<script src="/assets/support.js?v=4" defer></script>
+</body>
+</html>

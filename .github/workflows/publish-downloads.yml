@@ -1,0 +1,53 @@
+# Copies a published release to vantyxvault.com/download/<tag>/ so the site's download buttons serve it.
+# The deploy key can do one thing on the server: hand over a tar of release files, which the server only accepts when
+# every file matches SHA256SUMS (see /usr/local/bin/vantyx-dl-receive). The site then reads /download/latest.json.
+# Runs when a release is published, and by hand from the Actions tab for any tag.
+name: publish downloads
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (empty = latest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Download the release
+        run: |
+          [ -n "$TAG" ] || TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          mkdir dl && cd dl
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY"
+          ls -la
+          sha256sum --strict -c SHA256SUMS
+
+      - name: Send it to vantyxvault.com
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::DEPLOY_SSH_KEY secret is not set"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          # the server's public host key (not a secret), pinned so the upload can't go to an impostor
+          echo "203.194.113.116 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ3jnwdgDP/7O6uAuKr17vDQDsBdabf6qZpwysggYlk3" > ~/.ssh/known_hosts
+          cd dl && tar -c * | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes root@203.194.113.116 "receive $TAG"
+
+      - name: Check the site serves it
+        run: |
+          curl -fsS https://vantyxvault.com/download/latest.json
+          for f in dl/*; do
+            n=$(basename "$f"); code=$(curl -s -o /dev/null -w '%{http_code}' -I "https://vantyxvault.com/download/$TAG/$n")
+            echo "$code $n"; [ "$code" = 200 ] || exit 1
+          done
